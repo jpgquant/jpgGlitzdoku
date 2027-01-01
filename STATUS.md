@@ -12,7 +12,7 @@ Setup, before S1 ([#1](https://github.com/jpgquant/jpgGlitzdoku/issues/1)).
 
 ## Priorities
 
-- Finish setup: the address and its HTTPS.
+- Finish setup: HTTPS for the address, which already opens.
 - Then wait for Juan's go on S1, one playable board.
 
 ## Milestones
@@ -31,7 +31,7 @@ None.
 - The cloud is not an iPhone: Home Screen install and offline play are proven only when Juan tries the test version.
 - An installed app can keep showing an old version, so updating the stored copy needs its own test.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. If Juan mistaps, the squares or the board size change in S2.1.
-- HTTPS for the new address can take up to 24 hours after its record is added.
+- HTTPS for the new address can take up to 24 hours (record added 1 Jan).
 
 ## Decisions needing Juan
 
