@@ -4,7 +4,7 @@ Updated 2027-01-01 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: the repository is being set up. The game is not started, and the 7 days start only when Juan says go.
+On track: the repository is public and set up, with a holding page online. The game is not started, and the 7 days start only when Juan says go.
 
 ## Phase
 
@@ -12,12 +12,13 @@ Setup, before S1 ([#1](https://github.com/jpgquant/jpgGlitzdoku/issues/1)).
 
 ## Priorities
 
-- Finish setup: Claude project, public repository, address.
+- Finish setup: the address and its HTTPS.
 - Then wait for Juan's go on S1, one playable board.
 
 ## Milestones
 
 - 1 Jan: vision, roadmap, name and setup plan approved (Juan).
+- 1 Jan: repository public, settings locked, holding page published.
 - S1 test version for Juan: day 4.
 - S2 release: day 7 at the latest, counted from the S1 issue.
 
@@ -35,8 +36,8 @@ None.
 ## Decisions needing Juan
 
 - When the build starts.
-- Yes to making the repository public, and to each version put online (red).
+- Yes to each version put online (red).
 
 ## Next action
 
-Juan finishes his setup steps in the factory project, one at a time. Then nothing happens until he starts the build.
+Claude turns on HTTPS for the address and closes the setup issue. Then nothing happens until Juan starts the build.
