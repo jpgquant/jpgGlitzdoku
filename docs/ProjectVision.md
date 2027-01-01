@@ -1,0 +1,61 @@
+# Glitzdoku vision
+
+One page, plain words. Juan approved it on 1 Jan 2027. Change it only with his approval, and date each change.
+
+## Problem
+
+Juan wants his own version of a kind of logic puzzle he enjoys: on his own website, free, with no ads and no account. He also wants another small product to practise the factory on. It does not fill a gap in the market, and he chose it knowing that.
+
+## Audience
+
+Juan, on his iPhone and his Mac, for a few minutes at a time. Anyone with the link can play. It is not advertised.
+
+## The game
+
+The board is a square grid split into coloured vaults. The player places exactly one gem in each vault. No two gems may share a row or a column, or touch, even diagonally. A wrong gem costs one of three hearts.
+
+- **Marking:** tap a square to mark it as empty, or drag across a row or column to mark many at once. Double-tap places a gem.
+- **Wrong gem:** any gem that is not part of the one solution counts as wrong, even if it breaks no visible rule yet. The square flashes, a heart goes, and the square stays marked.
+- **Always visible:** the three rules, the hearts, and a row showing which vaults already have their gem.
+- **Feedback:** a short animation when a gem is right.
+- **Languages:** English and German. The game starts in the device's language, or English if that is neither, and a button switches between the two.
+- **Look:** dark background, gems in bordered vaults (chosen by Juan, 1 Jan 2027).
+
+The rules belong to a long-known family of puzzles. The name, artwork, boards, wording and code are all our own.
+
+## Success
+
+Version 1 is done when every box is ticked. Each one can be checked on release day.
+
+- [ ] The game opens at its web address on Juan's iPhone and Mac, with no sign-in, no ads and no tracking.
+- [ ] It installs on the iPhone Home Screen and opens full screen from its own icon.
+- [ ] After the first visit, it opens and can be solved with the iPhone in aeroplane mode.
+- [ ] It has one 10 x 10 board, and a computer check proves the board has exactly one solution.
+- [ ] The board is stored as data, separate from the game. A test loads a second board of a different size without any change to the game's code.
+- [ ] Tests cover every rule: row, column, vault and touching, including diagonally.
+- [ ] The player can mark one square with a tap or several with one drag, and can tell vaults apart without relying on colour.
+- [ ] A wrong gem costs one heart and leaves the square marked. Losing the third ends the game and offers a restart.
+- [ ] Placing the last gem shows a win message and offers a replay.
+- [ ] All text exists in English and German, the button switches between them, and the choice is kept after a reload. A test fails if any text is missing in either language.
+- [ ] Juan solves the board once on each device, one in English and one in German, and accepts the wording of both.
+
+### The factory test (D-026)
+
+1. A GitHub release exists, and Juan closes its `Release acceptance` issue himself.
+2. 7 calendar days or fewer (Auckland dates) from the S1 issue opening to that release. Days away count.
+3. Juan steps in at most twice, and never to fix something the factory got wrong. Each step-in gets a `Step-in:` issue (D-035).
+4. Time and extra spend are recorded. The target for extra spend is $0.
+
+## Out of scope for version 1
+
+- More boards, daily puzzles, a board maker, scores, hints, helper buttons, timers and sound.
+- Leaderboards, accounts, saved progress, or any data about players.
+- App Store or Google Play versions, and testing on Android.
+- Ads, payments and promotion.
+- Changes to other pages of Juan's website.
+- Languages other than English and German.
+
+## Accepted limits
+
+- A fixed puzzle is solved once. Version 1 tests the factory and the phone install; S3 decides whether more boards follow.
+- Claude writes the German and Juan approves the wording.

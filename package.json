@@ -1,0 +1,21 @@
+{
+  "name": "glitzdoku",
+  "version": "0.0.0",
+  "description": "A gem logic puzzle that runs in the browser and installs on a phone",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "tsc -p tsconfig.json && node --test \"src/**/*.test.ts\"",
+    "browser-check": "npm run build && node --test \"browser-checks/**/*.check.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}
