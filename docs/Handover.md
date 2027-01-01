@@ -18,7 +18,7 @@ What someone needs beyond a clone of the repo.
 
 | Item | What to do | Notes for this product |
 |---|---|---|
-| Repo access | Add them as a collaborator, or they fork the repo | `jpgquant/glitzdoku`, private during setup, public before day 1 |
+| Repo access | Add them as a collaborator, or they fork the repo | `jpgquant/jpgGlitzdoku`, private during setup, public before day 1 |
 | Data | None | Only the chosen language is kept, on each player's device |
 | Secrets | They create their own; never share Juan's | `FACTORY_BOARD_TOKEN` only |
 | Board | Their own GitHub Project and `FACTORY_BOARD_TOKEN`, or remove `board.yml` | Juan's token has only the `project` scope, because this repo becomes public, and expires after 90 days |

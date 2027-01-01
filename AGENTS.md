@@ -20,7 +20,7 @@ Start of every thread: read this file, `docs/FactoryRules.md`, `STATUS.md` and `
 - Red-tier paths (Juan approves every change): `.github/workflows/` and `scripts/*publish*`, because they put the game online. Also red, with no file of their own: starting the build, every run of the `publish` workflow, making the repository public, and any change to the address glitzdoku.jpgaifactory.com.
 - Amber paths (one-screen plan first, `Plan approved` by Juan): `package.json` and `package-lock.json`, because that is where outside code comes in.
 - Never: track players, or send or load anything from another site; show ads.
-- Merge mode: `trusted` (`docs/FactoryRules.md` section 4). Profile: JPGAIFactory `projects/glitzdoku.yaml`, copied to `docs/profile.yaml`, which `tools/merge_check.py` reads.
+- Merge mode: `trusted` (`docs/FactoryRules.md` section 4). Profile: JPGAIFactory `projects/jpgGlitzdoku.yaml`, copied to `docs/profile.yaml`, which `tools/merge_check.py` reads.
 
 ## Code comments
 - Don't write comments that repeat what the code does. Use clear names instead.

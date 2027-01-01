@@ -27,7 +27,7 @@ REVIEW_COPY = re.compile(r"^reviews/[^/]+/(bundle|answers(-part\d+)?|recheck-\d+
 # The merge gate runs these from main; without one, every PR would go unjudged (factory S5.1).
 REQUIRED = (".github/workflows/checks.yml", ".github/workflows/game.yml", ".github/workflows/merge-gate.yml",
             "tools/merge_check.py", "tools/metrics.py", "docs/profile.yaml")
-REPO = "jpgquant/glitzdoku"
+REPO = "jpgquant/jpgGlitzdoku"
 TEST = re.compile(r"^\s*test\(", re.M)
 SKIPPED = re.compile(r"\b(?:test|it|describe)\.(?:skip|only|todo)\b|\b(?:skip|only|todo):\s*(?:true|[\"'`])")
 # Personal details never belong in this public repo. Addresses that GitHub and the tools use for everyone are fine.

@@ -8,11 +8,11 @@ On track: the repository is being set up. The game is not started, and the 7 day
 
 ## Phase
 
-Setup, before S1 ([#1](https://github.com/jpgquant/glitzdoku/issues/1)).
+Setup, before S1 ([#1](https://github.com/jpgquant/jpgGlitzdoku/issues/1)).
 
 ## Priorities
 
-- Finish setup: Codex reviews, board key, Claude project, public repository, address.
+- Finish setup: Claude project, public repository, address.
 - Then wait for Juan's go on S1, one playable board.
 
 ## Milestones
