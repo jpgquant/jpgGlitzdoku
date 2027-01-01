@@ -9,7 +9,7 @@ It will open at `glitzdoku.jpgaifactory.com` and can then be added to the Home S
 Node 22.18 or newer. In a clone of this repository:
 
 ```sh
-cd ~/Development/glitzdoku
+cd ~/Development/jpgGlitzdoku
 npm ci --ignore-scripts
 git config core.hooksPath tools/githooks
 ```
@@ -19,7 +19,7 @@ The last line turns on the secret scan before each commit.
 ## Build and test
 
 ```sh
-cd ~/Development/glitzdoku
+cd ~/Development/jpgGlitzdoku
 npm test
 npm run build
 ```
@@ -27,7 +27,7 @@ npm run build
 `npm test` checks the types and runs the quick tests. `npm run build` writes the page to `dist/`. The browser checks open that page in Chromium and in WebKit, the engine inside Safari. They need the browsers that match the pinned Playwright version, which its container brings:
 
 ```sh
-cd ~/Development/glitzdoku
+cd ~/Development/jpgGlitzdoku
 docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble npm run browser-check
 ```
 
