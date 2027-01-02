@@ -6,7 +6,7 @@
 name: merge-gate
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
+    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft, labeled, unlabeled]
   issue_comment:
     types: [created, edited, deleted]
   push:
@@ -28,13 +28,14 @@ jobs:
     concurrency:
       group: merge-gate-${{ inputs.pr || github.event.pull_request.number || (github.event.issue.pull_request && github.event.issue.number) || github.event.workflow_run.pull_requests[0].number || github.run_id }}
     # Every run bills a full minute, so skip what cannot change a verdict (S5.1). A draft always fails: only the
-    # change to draft is judged, and marking it ready judges it again. Comments matter only from Codex when they
-    # carry its review state (a review that starts again must turn a green gate red), or from Juan typing himself
-    # (his approval). His comment on a plain issue may be an amber plan approval, so the open PRs closing that issue
-    # are judged again.
+    # change to draft is judged, and marking it ready judges it again. A label matters only when it names a tier.
+    # Comments matter only from Codex when they carry its review state (a review that starts again must turn a green
+    # gate red), or from Juan typing himself (his approval). His comment on a plain issue may be an amber plan
+    # approval, so the open PRs closing that issue are judged again.
     if: >-
       (github.event_name == 'pull_request_target' &&
-       (!github.event.pull_request.draft || github.event.action == 'converted_to_draft')) ||
+       (!github.event.pull_request.draft || github.event.action == 'converted_to_draft') &&
+       (!contains(fromJSON('["labeled", "unlabeled"]'), github.event.action) || startsWith(github.event.label.name, 'tier:'))) ||
       (github.event_name == 'push') ||
       (github.event_name == 'workflow_dispatch') ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||

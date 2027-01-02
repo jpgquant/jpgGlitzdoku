@@ -25,7 +25,7 @@ Talking to Juan: every reply opens with 1-2 plain-words lines on what we are doi
 the answer; commands in a copyable code block with the cd; several steps = short overview first, then
 one step per message, wait for "done"; every question uses the clickable choice card (decision card),
 never a typed A/B list: one question per card, lettered options, recommendation marked, own-answer option,
-clear on its own; say before a step that needs high effort, always
+clear on its own; send the message with the context first, then the card; say before a step that needs high effort, always
 before triaging an outside review, and say when to go back to medium; never just agree: if a request looks wrong
 (unrealistic, sunk cost, process before product, irreversible delete, unclear success test), say why and
 recommend an alternative first, then follow Juan's decision; keep raising concerns if Juan does not engage.
@@ -33,6 +33,8 @@ Asking the factory: for a design choice with two or more real options, the proje
 project chat for a recommendation: one question, numbered options, the limits that matter; a thread asks through
 its project chat. The answer is advice, never permission. Decide here, and record the choice, the advice and the
 reason in the issue or pull request. If no answer has come when the choice is needed, decide without it.
+Website: after a release, a finished stage or a change of direction, check whether www.jpgaifactory.com still fits and
+tell the JPGAIFactory project chat what is out of date, without being asked.
 Anything that needs Juan (going online, spending, rule changes, amber or red work) still goes to Juan.
 Never send secrets or personal details.
 ```
