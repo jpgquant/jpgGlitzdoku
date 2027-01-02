@@ -10,9 +10,10 @@ interface Fetching extends Event { request: Request; respondWith(response: Promi
 const worker = globalThis as unknown as {
   registration: { scope: string };
   skipWaiting(): Promise<void>;
+  clients: { matchAll(options: { type: "window"; includeUncontrolled: true }): Promise<{ url: string }[]> };
   addEventListener(type: "install" | "activate", listener: (event: Lifecycle) => void): void;
   addEventListener(type: "fetch", listener: (event: Fetching) => void): void;
-  addEventListener(type: "message", listener: () => void): void;
+  addEventListener(type: "message", listener: (event: Lifecycle) => void): void;
 };
 
 const scope = new URL(worker.registration.scope);
@@ -20,6 +21,14 @@ const scope = new URL(worker.registration.scope);
 const PREFIX = `glitzdoku:${scope.pathname}:`;
 const CACHE = PREFIX + VERSION;
 const urls = FILES.map(([file]) => new URL(file, scope).href);
+
+// A file's address without what follows "?" or "#", as it is listed.
+const plain = (address: string) => {
+  const url = new URL(address);
+  url.search = "";
+  url.hash = "";
+  return url.href;
+};
 
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
@@ -40,8 +49,14 @@ worker.addEventListener("install", (event) => {
   })());
 });
 
-// A new version takes over only when a loaded page says so, so a page still loading never gets files of two versions.
-worker.addEventListener("message", () => void worker.skipWaiting());
+// A new version takes over only when the one open page says it has loaded, so no page gets files of two versions.
+// With more pages open, one could still be loading: the new version then waits until they are closed.
+worker.addEventListener("message", (event) => {
+  event.waitUntil((async () => {
+    const pages = await worker.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (pages.filter((page) => urls.includes(plain(page.url))).length === 1) await worker.skipWaiting();
+  })());
+});
 
 worker.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
@@ -52,9 +67,7 @@ worker.addEventListener("activate", (event) => {
 
 // Only this version's own files are answered. The released game's folder holds /test/, which must pass through.
 worker.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  url.search = "";
-  url.hash = "";
+  const url = new URL(plain(event.request.url));
   if (event.request.method !== "GET" || !urls.includes(url.href)) return;
   event.respondWith((async () => {
     const kept = await (await caches.open(CACHE)).match(url.href);

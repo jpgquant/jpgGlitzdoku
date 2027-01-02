@@ -173,7 +173,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       }
     })));
 
-  test(`${name}: a page that is still loading when an update lands gets the files of one version only`, () =>
+  for (const otherPage of [false, true]) test(`${name}: a page still loading when an update lands gets one version only${otherPage ? ", with a second page open" : ""}`, () =>
     withPage((page) => inFolder(async (folder) => {
       const edit = (file: string, from: string, to: string) => {
         const path = join(folder, file);
@@ -188,6 +188,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       const site = await serve("/test/", folder);
       try {
         await visit(page, site.url);
+        // A second page, fully loaded, is the one that could tell the new version to take over too early.
+        if (otherPage) await visit(await page.context().newPage(), site.url);
         const before = await cacheNames(page);
         // The next version renames something one file takes from another, so a mix of the two cannot run.
         edit("boards/level-001.js", "export const board =", "export const renamed =");
@@ -195,12 +197,52 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         change(folder, "Changed");
         await page.reload({ waitUntil: "load" });
         assert.equal(await page.locator("[data-square]").count(), 25, "the board did not come up");
+        if (otherPage) {
+          await page.reload({ waitUntil: "load" });
+          assert.equal(await heading(page), "Glitzdoku", "the new version took over with two pages open");
+          assert.equal(await page.locator("[data-square]").count(), 25);
+          return;
+        }
         await replaced(page, before[0]!);
         for (const start of ["second", "third"]) {
           await page.reload({ waitUntil: "load" });
           assert.equal(await heading(page), "Changed");
           assert.equal(await page.locator("[data-square]").count(), 25, `the board did not come up on the ${start} start`);
         }
+      } finally {
+        site.close();
+      }
+    })));
+
+  test(`${name}: with a second page open a new version waits, and one page alone takes the latest`, () =>
+    withPage((first) => inFolder(async (folder) => {
+      const site = await serve("/test/", folder);
+      try {
+        await visit(first, site.url);
+        const second = await first.context().newPage();
+        await visit(second, site.url);
+        const before = await cacheNames(first);
+        const waits = () => first.waitForFunction(async () => {
+          const found = (await navigator.serviceWorker.getRegistration())!;
+          return !!found.waiting && !found.installing;
+        });
+        change(folder, "Changed");
+        await second.reload({ waitUntil: "load" });
+        await waits();
+        await second.reload({ waitUntil: "load" });
+        assert.equal(await heading(second), "Glitzdoku", "the new version took over with two pages open");
+        // A later version takes the waiting one's place.
+        change(folder, "Later");
+        await second.reload({ waitUntil: "load" });
+        await first.waitForFunction(async () => (await caches.keys()).length === 3);
+        await waits();
+        await second.close();
+        // The page starts with a version already waiting, is alone, and lets it take over.
+        await first.reload({ waitUntil: "load" });
+        await replaced(first, before[0]!);
+        await first.reload({ waitUntil: "load" });
+        assert.equal(await heading(first), "Later");
+        assert.equal(await first.locator("[data-square]").count(), 25);
       } finally {
         site.close();
       }
