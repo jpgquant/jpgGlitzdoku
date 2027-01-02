@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { levelKey, loadLevel, saveLevel } from "./progress.ts";
+import { askedLevel, levelKey, loadLevel, saveLevel } from "./progress.ts";
 
 function memory(start: Record<string, string> = {}) {
   const kept = new Map(Object.entries(start));
@@ -26,11 +26,27 @@ test("blocked storage starts at level 1 and does not throw", () => {
   saveLevel(blocked, "k", 2);
 });
 
-test("progress through the first set of boards does not skip anyone ahead in the new one", () => {
-  const store = memory({ "glitzdoku:/test/:level": "7" });
-  assert.equal(loadLevel(store, levelKey("/test/"), 10), 1);
+test("progress through an earlier set of boards does not skip anyone ahead in the new one", () => {
+  const store = memory({ "glitzdoku:/test/:level": "7", "glitzdoku:/test/:level:2": "9" });
+  assert.equal(loadLevel(store, levelKey("/test/"), 100), 1);
 });
 
 test("the test version and the released game keep their own level", () => {
   assert.notEqual(levelKey("/test/"), levelKey("/"));
+});
+
+test("the test version opens the level asked for in its address", () => {
+  assert.equal(askedLevel("/test/", "?level=85", 100), 85);
+  assert.equal(askedLevel("/test/index.html", "?level=100", 100), 100);
+});
+
+test("the main address ignores a level in its address", () => {
+  assert.equal(askedLevel("/", "?level=85", 100), null);
+  assert.equal(askedLevel("/index.html", "?level=85", 100), null);
+});
+
+test("a level that does not exist is ignored", () => {
+  for (const bad of ["", "?level=", "?level=0", "?level=101", "?level=abc", "?level=2.5", "?level=-1", "?level=1e1"]) {
+    assert.equal(askedLevel("/test/", bad, 100), null, bad);
+  }
 });

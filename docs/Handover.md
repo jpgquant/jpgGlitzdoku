@@ -4,7 +4,9 @@ Current state, next step and decisions waiting for Juan: [STATUS.md](../STATUS.m
 
 ## How the website is published
 
-`publish` (Actions, Run workflow, from `main`) sets the whole site at once: the root shows a release tag or the holding page, and `/test` shows one commit from `main` or nothing. Juan's go for the build covers runs that change only `/test`; the first release at the root needs his own yes. To take a version offline, run it again without it. Opened copies still play.
+`publish` (Actions, Run workflow, from `main`) sets the whole site at once: the root shows a release tag or the holding page, and `/test` shows one commit from `main` or nothing. Juan's go for the build covers runs that change only `/test`; the first release at the root needs his own yes. On the test version only, `?level=85` at the end of the address opens that level and saves nothing.
+
+To take a version offline, run it again without it. Opened copies still play.
 
 Settings, Pages holds the address, not a file. It needs one record where the domain is managed: `CNAME`, host `glitzdoku`, answer `jpgquant.github.io`. To retire the game, delete that record before turning Pages off, so nobody claims it.
 

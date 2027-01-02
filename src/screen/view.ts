@@ -4,7 +4,7 @@ import { de } from "../texts/de.ts";
 import { en, type Texts } from "../texts/en.ts";
 import { gestures } from "./gestures.ts";
 import { loadLanguage, saveLanguage, storageKey, type Language } from "./language.ts";
-import { levelKey, loadLevel, saveLevel } from "./progress.ts";
+import { askedLevel, levelKey, loadLevel, saveLevel } from "./progress.ts";
 
 const TEXTS: Record<Language, Texts> = { en, de };
 const SVG = "http://www.w3.org/2000/svg";
@@ -62,7 +62,8 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
   const store = () => localStorage;
   let language = loadLanguage(store, key, navigator.language);
   let reached = loadLevel(store, progressKey, levels.length);
-  let level = reached;
+  const asked = askedLevel(location.pathname, location.search, levels.length);
+  let level = asked ?? reached;
   let board: Board;
   let game: Game;
   let input: ReturnType<typeof gestures>;
@@ -202,7 +203,7 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     if (!move) return;
     game = play(game, move);
     // Saved at the win, so closing the game on the result box loses nothing.
-    if (game.status === "won" && level === reached && level < levels.length) {
+    if (game.status === "won" && asked === null && level === reached && level < levels.length) {
       reached = level + 1;
       saveLevel(store, progressKey, reached);
     }
@@ -258,7 +259,7 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
   again.addEventListener("click", () => {
     if (game.status !== "won") return go(level);
     // After the last level the run starts over, and only then does the stored level go back.
-    if (level === levels.length) saveLevel(store, progressKey, (reached = 1));
+    if (level === levels.length && asked === null) saveLevel(store, progressKey, (reached = 1));
     go(level === levels.length ? 1 : level + 1);
   });
   go(level);
