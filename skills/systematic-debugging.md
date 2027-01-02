@@ -17,7 +17,7 @@ Stop rules:
 
 Red flags: changing several things at once, "let me just try", fixing where the error appears rather than where the bad value came from.
 
-## Save the lesson (D-053)
+## Save the lesson (D-053, D-060)
 
 When a mistake made Juan step in, or has happened before, the fix is done only when the lesson is saved too:
 
@@ -25,3 +25,9 @@ When a mistake made Juan step in, or has happened before, the fix is done only w
 2. Only if no check can catch it, as one or two lines in the skill that covers the job. Improve an existing line before adding a new one.
 
 The fix PR says where it went, under "Evidence": `Lesson: <test, check or skill>`. A step-in issue stays open until the lesson is merged. A lesson other projects could use goes in the factory repo; a product chat asks the factory chat to add it. Other one-off slips need nothing.
+
+**Reviews teach too.** After an external review, and after a P0 or P1 Codex finding that was right, ask: could a factory rule or check have prevented this? If yes, and it is serious or has happened before:
+
+1. The product's project chat tells the factory project chat what went wrong (with a link) and what would have caught it. A thread goes through its project chat.
+2. The factory checks it and opens an issue labelled `lesson`.
+3. The issue closes with a test, a check or a skill line for every active product, or with the reason nothing changes.

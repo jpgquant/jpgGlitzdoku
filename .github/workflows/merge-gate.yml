@@ -30,7 +30,8 @@ jobs:
     # Every run bills a full minute, so skip what cannot change a verdict (S5.1). A draft always fails: only the
     # change to draft is judged, and marking it ready judges it again. A label matters only when it names a tier.
     # Comments matter only from Codex when they carry its review state (a review that starts again must turn a green
-    # gate red), or from Juan typing himself (his approval). His comment on a plain issue may be an amber plan
+    # gate red), from Juan typing himself (his approval), or from Claude with one of the two D-065 first lines, now or
+    # before an edit, because an edit cancels that approval. Juan's comment on a plain issue may be an amber plan
     # approval, so the open PRs closing that issue are judged again.
     if: >-
       (github.event_name == 'pull_request_target' &&
@@ -43,7 +44,11 @@ jobs:
        ((github.event.issue.pull_request && github.event.issue.state == 'open' &&
          github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
          contains(github.event.comment.body, 'codex-review-state:v1')) ||
-        (github.event.comment.user.login == github.repository_owner && !github.event.comment.performed_via_github_app)))
+        (github.event.comment.user.login == github.repository_owner &&
+         (!github.event.comment.performed_via_github_app ||
+          (github.event.issue.pull_request && github.event.comment.performed_via_github_app.slug == 'claude' &&
+           (startsWith(github.event.comment.body, 'Reviewer approves ') || startsWith(github.event.comment.body, 'Juan decided ') ||
+            startsWith(github.event.changes.body.from, 'Reviewer approves ') || startsWith(github.event.changes.body.from, 'Juan decided ')))))))
     runs-on: ubuntu-slim
     timeout-minutes: 3
     permissions:

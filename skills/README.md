@@ -1,6 +1,6 @@
 # Skills
 
-Procedures loaded only when a task needs them. One screen each. Factory copies come from JPGAIFactory commit `33a570a` (1 Jan 2027) and change only by an update PR from the factory; the game's own skill changes in this repo's `rules:` PRs.
+Procedures loaded only when a task needs them. One screen each. Factory copies come from JPGAIFactory commit `3d591dc` (2 Jan 2027) and change only by an update PR from the factory; the game's own skill changes in this repo's `rules:` PRs.
 
 | Skill | Use when |
 | --- | --- |
@@ -13,5 +13,7 @@ Procedures loaded only when a task needs them. One screen each. Factory copies c
 | [test-driven-development](test-driven-development.md) | Writing or changing behaviour (factory copy) |
 | [systematic-debugging](systematic-debugging.md) | Anything fails unexpectedly (factory copy) |
 | [verification-before-completion](verification-before-completion.md) | Before saying anything is done (factory copy) |
+| [research-article](research-article.md) | Writing an article or page that rests on outside facts (factory copy) |
+| [project-reviewer](project-reviewer.md) | Reviewing for Juan, or recording what he decided (factory copy) |
 
-The last three are shortened from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent and contributors, MIT licence (see [THIRD_PARTY.md](THIRD_PARTY.md)).
+Test-driven-development, systematic-debugging and verification-before-completion are shortened from [superpowers](https://github.com/obra/superpowers) by Jesse Vincent and contributors, MIT licence (see [THIRD_PARTY.md](THIRD_PARTY.md)).

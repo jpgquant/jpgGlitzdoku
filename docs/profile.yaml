@@ -25,6 +25,8 @@ ci:
   per_pr: checks (repo checks), game (build-and-test)
   budget: free once the repository is public, before day 1; until then the private allowance
 merge_mode: trusted
+approver: reviewer   # trial (D-065): a separate reviewer thread approves what is not on Juan's list
+risk_level: low      # a mistake is annoying: no accounts, no payments, no player data
 # Read by tools/merge_check.py from the base branch; the product repo keeps a copy in docs/profile.yaml.
 required_checks: [checks, build-and-test]
 docs_only_checks: [checks]   # game.yml skips these paths, so build-and-test may be absent only then
@@ -32,11 +34,12 @@ docs_only_paths: ["*.md", "docs/*", "reviews/*"]
 role: senior web game developer (TypeScript) and test engineer
 models:
   project_chat: Claude Opus, medium effort (Coordinator)
-  threads: Claude Opus, medium effort (Threads)
+  threads: Claude Sonnet, medium effort (Threads), the coder
+  reviewer: Claude Opus, medium effort; high for plans, publishing, security and disagreements
   high_effort: triage of the outside review, hard debugging, red-tier rules (Claude tells Juan first, D-019)
 docs_site: no
 claude_project: jpgGlitzdoku
-skills: factory copies (plan-request, metrics-block, stage-review, ci-on-a-budget, diagrams, test-driven-development, systematic-debugging, verification-before-completion); domain browser-game-testing
+skills: factory copies (plan-request, metrics-block, stage-review, ci-on-a-budget, diagrams, test-driven-development, systematic-debugging, verification-before-completion, research-article, project-reviewer); domain browser-game-testing
 gate_reviews: one ChatGPT review in S2 (S2.2, D-028) covers both stages; S1 waived (Juan, 1 Jan 2027)
 red_tier_paths:   # what can put a version online
   - ".github/workflows/*"
@@ -46,6 +49,6 @@ amber_paths:   # outside code comes in here
   - "package.json"
   - "package-lock.json"
 saved_result_paths: ["reviews/*answers*.md"]   # the reviewer's own words (D-055)
-red_rules: [the start of the build, every run of the publish workflow, making the repository public, the address record for glitzdoku.jpgaifactory.com]   # no file of their own
+red_rules: [the start of the build, the first release on the main address, making the repository public, the address record for glitzdoku.jpgaifactory.com]   # no file of their own
 manual_gates: [S1.5 Juan tries the test version on his iPhone and Mac, S2.4 he solves the board on each device]
 forbidden: [tracking or sending player data, ads, names or art or sounds or levels copied from another game, personal details in this public repository]

@@ -3,7 +3,7 @@ Closes #
 ## What changed
 
 <!-- Two or three sentences, plain language. -->
-<!-- Amber? Add a line `Plan approved: <link to Juan's own "Plan approved" comment on this PR or its issue>` (the merge check needs it). -->
+<!-- Amber? Add a line `Plan approved: <link to Juan's own "Plan approved" comment on this PR or its issue>` (the merge check needs it), or use a D-065 comment (`skills/project-reviewer.md`). -->
 <!-- Rule change? Name the decision record and add "Projects affected": every product repo, its update PR, and "instructions: no change" or the text Juan pastes (AGENTS.md section 5). -->
 
 ## Evidence

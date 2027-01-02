@@ -17,9 +17,10 @@ Start of every thread: read this file, `docs/FactoryRules.md`, `STATUS.md` and `
 - Quick tests: `npm test`. Build: `npm run build`. Browser checks in Chromium and WebKit: `npm run browser-check` (`skills/browser-game-testing.md`). CI runs all three on every PR that changes code.
 - Tests sit beside the code as `src/**/*.test.ts`, and the browser checks in `browser-checks/`. Neither folder is protected, so adding a test waits for nobody; removing or weakening one is still P0.
 - Test gate by change type: docs only = `checks`; rules, boards or texts = quick tests; anything on the screen = browser checks with a screenshot in the PR; Home Screen install, aeroplane mode and the feel of tapping = Juan's own iPhone.
-- Red-tier paths (Juan approves every change): `.github/workflows/` and `scripts/*publish*`, because they put the game online. Also red, with no file of their own: starting the build, every run of the `publish` workflow, making the repository public, and any change to the address glitzdoku.jpgaifactory.com.
-- Amber paths (one-screen plan first, `Plan approved` by Juan): `package.json` and `package-lock.json`, because that is where outside code comes in.
+- Red-tier paths (Juan approves every change): `.github/workflows/` and `scripts/*publish*`, because they put the game online. Also red, with no file of their own: starting the build, the first release on the main address, and any change to the address glitzdoku.jpgaifactory.com. Juan's go for the build covers test versions at `/test`.
+- Amber paths (one-screen plan first, approved by the reviewer or Juan): `package.json` and `package-lock.json`, because that is where outside code comes in.
 - Never: track players, or send or load anything from another site; show ads.
+- **Reviewer (D-065 trial):** a separate Claude thread answers the coder and approves pull requests for Juan (`skills/project-reviewer.md`). Codex and the ChatGPT review in S2 stay. Juan is asked three times: go, try it, publish.
 - Merge mode: `trusted` (`docs/FactoryRules.md` section 4). Profile: JPGAIFactory `projects/jpgGlitzdoku.yaml`, copied to `docs/profile.yaml`, which `tools/merge_check.py` reads.
 
 ## Code comments
