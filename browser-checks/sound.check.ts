@@ -96,13 +96,22 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.deepEqual((await recorded(page)).notes, hz("wrong", "wrong", "lost"));
     }));
 
-  test(`${name}: after the game was put away, the next gem sounds again`, () =>
-    run(PHONE, async (page) => {
-      await place(page, gems[0]!);
-      await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-      await place(page, gems[1]!);
-      assert.deepEqual(await recorded(page), { notes: hz("gem", "gem"), opened: 2 });
-    }));
+  // Locking the phone or switching apps hides the page; leaving it sends pagehide.
+  for (const [how, putAway] of [
+    ["left", () => { window.dispatchEvent(new Event("pagehide")); }],
+    ["hidden", () => {
+      Object.defineProperty(document, "visibilityState", { get: () => "hidden", configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }],
+  ] as const) {
+    test(`${name}: after the page was ${how}, the next gem sounds again from a new sound system`, () =>
+      run(PHONE, async (page) => {
+        await place(page, gems[0]!);
+        await page.evaluate(putAway);
+        await place(page, gems[1]!);
+        assert.deepEqual(await recorded(page), { notes: hz("gem", "gem"), opened: 2 });
+      }));
+  }
 
   test(`${name}: the button turns sound off, it stays off after a reload, and on again`, () =>
     run(PHONE, async (page) => {
