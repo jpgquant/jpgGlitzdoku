@@ -4,6 +4,7 @@ import { de } from "../texts/de.ts";
 import { en, type Texts } from "../texts/en.ts";
 import { gestures } from "./gestures.ts";
 import { loadLanguage, saveLanguage, storageKey, type Language } from "./language.ts";
+import { levelKey, loadLevel, saveLevel } from "./progress.ts";
 
 const TEXTS: Record<Language, Texts> = { en, de };
 const SVG = "http://www.w3.org/2000/svg";
@@ -55,38 +56,39 @@ function picture(name: keyof typeof PICTURES, parent: Element): void {
   parent.append(drawing);
 }
 
-export function show(board: Board, root: HTMLElement): void {
-  const { size } = board;
+export function show(levels: readonly Board[], root: HTMLElement): void {
   const key = storageKey(location.pathname);
+  const progressKey = levelKey(location.pathname);
   const store = () => localStorage;
   let language = loadLanguage(store, key, navigator.language);
-  let game: Game = newGame(board);
-  const input = gestures(size);
+  let reached = loadLevel(store, progressKey, levels.length);
+  let level = reached;
+  let board: Board;
+  let game: Game;
+  let input: ReturnType<typeof gestures>;
+  let squares: HTMLElement[];
+  let maps: SVGSVGElement[];
   let pointer: number | null = null;
 
   root.replaceChildren();
   const bar = element("div", "bar", root);
   const hearts = element("div", "hearts", bar);
   hearts.setAttribute("role", "img");
+  const stepper = element("div", "stepper", bar);
+  const previous = element("button", "step previous", stepper);
+  const label = element("div", "level", stepper);
+  const following = element("button", "step following", stepper);
+  previous.type = following.type = "button";
+  previous.textContent = "‹";
+  following.textContent = "›";
+  const levelName = element("strong", "level-name", label);
+  const levelTotal = element("span", "level-total", label);
   const switcher = element("button", "language", bar);
   switcher.type = "button";
 
   const area = element("div", "board-area", root);
   const grid = element("div", "board", area);
   grid.setAttribute("role", "group");
-  grid.style.setProperty("--size", String(size));
-  const squares = board.vaultOf.map((vault, index) => {
-    const square = element("div", `square vault-${vault % VAULT_COLOURS}`, grid);
-    const column = index % size;
-    square.setAttribute("role", "img");
-    square.dataset.square = String(index);
-    // A thick line wherever the neighbour belongs to another vault, so vaults show without colour.
-    if (index < size || board.vaultOf[index - size] !== vault) square.classList.add("edge-top");
-    if (index >= size * (size - 1) || board.vaultOf[index + size] !== vault) square.classList.add("edge-bottom");
-    if (column === 0 || board.vaultOf[index - 1] !== vault) square.classList.add("edge-left");
-    if (column === size - 1 || board.vaultOf[index + 1] !== vault) square.classList.add("edge-right");
-    return square;
-  });
 
   const result = element("div", "result", area);
   result.setAttribute("role", "alertdialog");
@@ -95,25 +97,54 @@ export function show(board: Board, root: HTMLElement): void {
   const again = element("button", "again", result);
   again.type = "button";
 
-  // One small map of the board per vault, so the row can be read without colour.
   const row = element("div", "vaults", root);
   row.setAttribute("role", "img");
-  const maps = Array.from({ length: size }, (_, vault) => {
-    const map = document.createElementNS(SVG, "svg");
-    map.setAttribute("viewBox", `0 0 ${size} ${size}`);
-    map.setAttribute("class", `vault-map vault-${vault % VAULT_COLOURS}`);
-    board.vaultOf.forEach((other, index) => {
-      if (other !== vault) return;
-      const part = document.createElementNS(SVG, "rect");
-      part.setAttribute("x", String(index % size));
-      part.setAttribute("y", String(Math.floor(index / size)));
-      part.setAttribute("width", "1.05");
-      part.setAttribute("height", "1.05");
-      map.append(part);
+
+  function drawBoard(): void {
+    const { size } = board;
+    grid.style.setProperty("--size", String(size));
+    grid.replaceChildren();
+    squares = board.vaultOf.map((vault, index) => {
+      const square = element("div", `square vault-${vault % VAULT_COLOURS}`, grid);
+      const column = index % size;
+      square.setAttribute("role", "img");
+      square.dataset.square = String(index);
+      // A thick line wherever the neighbour belongs to another vault, so vaults show without colour.
+      if (index < size || board.vaultOf[index - size] !== vault) square.classList.add("edge-top");
+      if (index >= size * (size - 1) || board.vaultOf[index + size] !== vault) square.classList.add("edge-bottom");
+      if (column === 0 || board.vaultOf[index - 1] !== vault) square.classList.add("edge-left");
+      if (column === size - 1 || board.vaultOf[index + 1] !== vault) square.classList.add("edge-right");
+      return square;
     });
-    row.append(map);
-    return map;
-  });
+
+    // One small map of the board per vault, so the row can be read without colour.
+    row.replaceChildren();
+    maps = Array.from({ length: size }, (_, vault) => {
+      const map = document.createElementNS(SVG, "svg");
+      map.setAttribute("viewBox", `0 0 ${size} ${size}`);
+      map.setAttribute("class", `vault-map vault-${vault % VAULT_COLOURS}`);
+      board.vaultOf.forEach((other, index) => {
+        if (other !== vault) return;
+        const part = document.createElementNS(SVG, "rect");
+        part.setAttribute("x", String(index % size));
+        part.setAttribute("y", String(Math.floor(index / size)));
+        part.setAttribute("width", "1.05");
+        part.setAttribute("height", "1.05");
+        map.append(part);
+      });
+      row.append(map);
+      return map;
+    });
+  }
+
+  function start(to: number): void {
+    level = to;
+    board = levels[level - 1]!;
+    game = newGame(board);
+    input = gestures(board.size);
+    pointer = null;
+    drawBoard();
+  }
 
   const rules = element("ul", "rules", root);
   const ruleItems = (["ruleVaults", "ruleLines", "ruleTouch"] as const).map((name) => {
@@ -124,6 +155,7 @@ export function show(board: Board, root: HTMLElement): void {
   const howTo = element("p", "how-to", root);
 
   function render(): void {
+    const { size } = board;
     const texts = TEXTS[language];
     document.documentElement.lang = language;
     switcher.textContent = texts.switchTo;
@@ -138,6 +170,12 @@ export function show(board: Board, root: HTMLElement): void {
       }),
     );
     hearts.setAttribute("aria-label", fill(texts.hearts, { count: game.hearts }));
+    levelName.textContent = fill(texts.level, { level });
+    levelTotal.textContent = fill(texts.levelOf, { total: levels.length });
+    previous.setAttribute("aria-label", texts.previousLevel);
+    following.setAttribute("aria-label", texts.nextLevel);
+    previous.disabled = level === 1;
+    following.disabled = level === reached;
     grid.setAttribute("aria-label", texts.board);
     squares.forEach((square, index) => {
       const state = game.squares[index]!;
@@ -159,17 +197,25 @@ export function show(board: Board, root: HTMLElement): void {
     howTo.textContent = texts.howTo;
     result.hidden = game.status === "playing";
     resultTitle.textContent = game.status === "won" ? texts.wonTitle : texts.lostTitle;
-    resultText.textContent = game.status === "won" ? texts.wonText : texts.lostText;
-    again.textContent = game.status === "won" ? texts.replay : texts.restart;
+    const last = level === levels.length;
+    resultText.textContent =
+      game.status === "lost" ? texts.lostText : last ? fill(texts.doneText, { total: levels.length }) : texts.wonText;
+    again.textContent = game.status === "lost" ? texts.restart : last ? texts.replay : texts.next;
   }
 
   function make(move: Move | null): void {
     if (!move) return;
     game = play(game, move);
+    // Saved at the win, so closing the game on the result box loses nothing.
+    if (game.status === "won" && level === reached && level < levels.length) {
+      reached = level + 1;
+      saveLevel(store, progressKey, reached);
+    }
     render();
   }
 
   function position(event: PointerEvent): [number, number] {
+    const { size } = board;
     const box = grid.getBoundingClientRect();
     const inner = box.width - 2 * grid.clientLeft;
     return [
@@ -206,10 +252,12 @@ export function show(board: Board, root: HTMLElement): void {
     saveLanguage(store, key, language);
     render();
   });
-  again.addEventListener("click", () => {
-    game = newGame(board);
-    input.reset();
+  function go(to: number): void {
+    start(to);
     render();
-  });
-  render();
+  }
+  previous.addEventListener("click", () => go(level - 1));
+  following.addEventListener("click", () => go(level + 1));
+  again.addEventListener("click", () => go(game.status === "won" && level < levels.length ? level + 1 : level));
+  go(level);
 }

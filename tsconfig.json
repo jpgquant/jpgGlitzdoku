@@ -13,5 +13,5 @@
     "rewriteRelativeImportExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "browser-checks"]
+  "include": ["src", "browser-checks", "scripts/*.ts"]
 }

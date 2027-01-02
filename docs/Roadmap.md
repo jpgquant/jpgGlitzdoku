@@ -57,7 +57,7 @@ Done when: every success line in the [vision](ProjectVision.md) is true and Juan
 | S2.1 | Fixes from Juan's test, and automatic checks in Safari's and Chrome's engines | ⏳ | Claude |
 | S2.2 | Independent ChatGPT review, and fixes for what it finds (`skills/stage-review.md`) | ⏳ | Juan pastes one prompt, Claude fixes |
 | S2.3 | GitHub release and version 1 online | ⏳ | Claude, red: Juan approves |
-| S2.4 | Solve a level on each device and close the acceptance issue | ⏳ | Juan, about 10 minutes |
+| S2.4 | Solve levels 1 to 5 on the iPhone and one level on the Mac, and close the acceptance issue | ⏳ | Juan, about 20 minutes |
 
 ### S3 Grow or finish ⏳
 

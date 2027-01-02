@@ -40,7 +40,7 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 - [ ] A wrong gem costs one heart and leaves the square marked. Losing the third ends the game and offers a restart.
 - [ ] Placing the last gem shows a win message and offers a replay.
 - [ ] All text exists in English and German, the button switches between them, and the choice is kept after a reload. A test fails if any text is missing in either language.
-- [ ] Juan solves a level once on each device, one in English and one in German, and accepts the wording of both.
+- [ ] Juan solves levels 1 to 5 on his iPhone and one level on his Mac, one device in English and one in German, and accepts the wording of both.
 
 ### The factory test (D-026)
 
@@ -52,7 +52,7 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 ## Out of scope for version 1
 
 - More than 10 levels, daily puzzles, a board maker, scores, hints, helper buttons, timers and sound.
-- Leaderboards, accounts, or any data about players.
+- Leaderboards, accounts, a saved half-finished board, or any data about players.
 - App Store or Google Play versions, and testing on Android.
 - Ads, payments and promotion.
 - Changes to other pages of Juan's website.
