@@ -7,7 +7,7 @@
 - **Reviewed commit:** `8d3fcac94df33592729759222886b9d2d09a375b` on `main`.
 - **Test version:** https://glitzdoku.jpgaifactory.com/test/ runs that commit (https://glitzdoku.jpgaifactory.com/test/commit.txt names it). `/test/?level=85` opens any level from 1 to 100. The main address still shows a holding page.
 - **Done when (roadmap):** "every success line in the vision is true and Juan has closed the acceptance issue." The release and that issue come after this review, so the question here is: is the game ready to be released as version 1?
-- **Out of scope for version 1:** new features, including a hint button, music, scores, keyboard play, more levels. Name them under "later" at most.
+- **Out of scope for version 1:** new features, including a hint button, music, scores, timers, more levels. Name them under "later" at most.
 
 ### What the builder claims (check, do not trust)
 
@@ -31,19 +31,19 @@ CI logs, the builder's chats, and the owner's iPhone and Mac. The owner installe
 
 ### Why you are asked
 
-The builder and the reviewer of every pull request are the same AI model, so they may miss the same things. Codex also checked each pull request. Please attack these weak spots first.
+The builder and the reviewer of the pull requests are two models of the same AI family, so they may miss the same things. Codex also checked each pull request. Please attack these weak spots first.
 
 1. **The one-solution and no-guessing proof.** `findSolutions` (`src/rules/solver.ts`) both proves the boards and gives the game its answer key. "Needs no guessing" means `rate()` in `scripts/rate.ts` can finish the board; the generator uses the same function, so the test is partly circular. Can any step in `rate()` cross off a square that the solution needs? Is the "blocked" step (a gem here would leave some vault, row or column with no square) fair logic for a person, or a guess in disguise? Do the tests catch a wrong board?
 2. **The difficulty order.** The measure is points per step kind, then "tightness". Does it depend on the order in which `rate()` happens to try things? Will neighbouring levels feel the same? Are there jumps or drops, for example where the board size changes? Levels 1 to 10 never need the hardest step; is the start gentle enough and the end reachable by a person?
-3. **Offline play and updates of an installed copy** (`src/service-worker.ts`, `scripts/stamp.ts`, `scripts/publish-site.sh`). A new version shows on the second start. Check: a half-finished install, an old open page after a new worker takes over, `/test/` sitting inside the released game's scope on one address, storage or cache mix-ups between the two, and the manifest and icons being added by script.
+3. **Offline play and updates of an installed copy** (`src/service-worker.ts`, `scripts/stamp.ts`, `scripts/publish-site.sh`). A new version shows on the second start. Check: a half-finished install, an old open page after a new worker takes over, `/test/` sitting inside the released game's scope on one address, storage or cache mix-ups between the two, and the manifest and icons being added by script. The first visit keeps 127 addresses (about 150 KB before compression) with `cache.addAll`, so one failed download means no offline copy. The comment at the top of `publish.yml` ("Juan says yes before every run") is known to be out of date for `/test/`: `AGENTS.md` is right.
 4. **Sound on iPhone** (`src/screen/sound.ts`, `src/screen/view.ts`). The board cancels `touchstart` and `touchend` to stop Safari's zoom. Can sound still be unlocked and recovered? What happens after a call, a lock, or a switch of apps? What does `audioSession = "ambient"` really promise?
 5. **The English and German texts** (`src/texts/`). Is the German natural and correct, and does it fit a narrow phone? Do the rules in both languages say exactly what the code does? Is anything shown or read aloud that is in one language only?
 6. **Touch and access.** A 10 x 10 board leaves about 36 points per square on an iPhone. Squares are plain elements with `role="img"`, so the game cannot be played with a keyboard or a screen reader. Say how much this matters for a free public puzzle.
+7. **Stored data that Safari deletes.** The level reached, the language, the sound choice and the offline copy live in browser storage. Safari can delete what a site stored after seven days of Safari use without a visit to that site; a Home Screen app counts its own days. The vision promises that the game remembers the level reached. Nothing here tests or handles this. Say what really happens on current iPhones, for the browser tab and for the installed app, and whether it matters for the release.
 
 ### Rules that live outside the repository
 
 - Reports to the owner use plain, simple English.
-- Version 1 gets no further additions.
 - The game never tracks players and never sends or loads data from another site.
 - Nothing is named or copied from another game. Do not name other games in your answers.
 - The repository is public, so your answers are public too: no personal details.
@@ -72,7 +72,7 @@ Commit it as `answers-part1.md`, then go on to part 2.
 
 ### Part 2 (under 700 words), file `answers-part2.md`
 
-- Soundness of what was built, going through weak spots 1 to 6 above, with named files.
+- Soundness of what was built, going through weak spots 1 to 7 above, with named files.
 - Also check: game rules and gestures (tap, drag, double tap), saved progress, the "no tracking" promise and its test, and whether any test would still pass if the thing it checks were broken.
 - Top risks, at most 7: risk, severity (high / medium / low), evidence, what breaks for the player.
 - Errors in this packet's claims.
