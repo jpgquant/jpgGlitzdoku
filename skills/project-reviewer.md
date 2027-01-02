@@ -5,7 +5,7 @@ Use when a profile says `approver: reviewer` (D-065). The reviewer approves for 
 ## Who
 
 - One reviewer thread per product, in the product's own project, on a different model from the coder where the level allows it.
-- It never writes the code it judges, or takes the coder's reasoning as proof.
+- It never writes the code it judges, or takes the coder's word as proof.
 - Codex and the planned ChatGPT reviews stay.
 
 ## Answer the coder
@@ -33,7 +33,7 @@ Money, accounts, passwords and permissions; contacting people; the first time so
 
 ## Write it down
 
-Post the approval on the pull request. Never edit it; a new push cancels it.
+Post the approval on the pull request. Never edit it; a push cancels it.
 
 ```
 Reviewer approves <commit>
@@ -46,7 +46,7 @@ Not checked: <what was not>
 
 At the end of every stage, or earlier if it gets slow, was summarised or forgets things, the reviewer comments on the stage's issue, starting with `Reviewer handover`: decisions with reasons and links, mistakes the coder repeats, worries, what is open; nothing private. Juan gets a short summary.
 
-The project chat then starts a new reviewer thread without asking Juan. It reads the handover, the rules, `STATUS.md` and the latest approvals, and checks its model before approving. The old one stops approving.
+The project chat then starts a new reviewer thread without asking Juan. It reads the handover, the rules, `STATUS.md` and the latest approvals, and checks its model first. The old one stops approving.
 
 ## A decision Juan already made
 
