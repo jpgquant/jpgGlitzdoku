@@ -8,11 +8,11 @@ On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes
 
 ## Phase
 
-S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. Next are S2.5, 100 levels, and S2.6, sound.
+S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is being built. S2.6, sound, is next.
 
 ## Priorities
 
-- S2.5, 100 levels from 5 x 5 to 10 x 10.
+- S2.5, 100 levels from 5 x 5 to 10 x 10 (being built).
 - S2.6, sound.
 - S2.2, the ChatGPT review and fixes for what it finds.
 
@@ -55,4 +55,4 @@ None.
 
 ## Next action
 
-Start S2.5, the 100 levels, in a new thread.
+Finish S2.5, the 100 levels; then S2.6, sound, in a new thread.
