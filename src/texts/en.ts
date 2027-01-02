@@ -22,6 +22,7 @@ export const en = {
   lostTitle: "No hearts left",
   lostText: "The vaults stay shut this time.",
   restart: "Restart",
+  sound: "Sound",
   switchTo: "Deutsch",
   switchLabel: "Auf Deutsch wechseln",
 };

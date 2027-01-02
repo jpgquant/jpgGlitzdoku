@@ -5,6 +5,7 @@ import { en, type Texts } from "../texts/en.ts";
 import { gestures } from "./gestures.ts";
 import { loadLanguage, saveLanguage, storageKey, type Language } from "./language.ts";
 import { askedLevel, levelKey, loadLevel, saveLevel } from "./progress.ts";
+import { loadSound, openAudio, saveSound, soundFor, soundKey, speaker } from "./sound.ts";
 
 const TEXTS: Record<Language, Texts> = { en, de };
 const SVG = "http://www.w3.org/2000/svg";
@@ -18,6 +19,26 @@ function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: s
   made.className = className;
   parent.append(made);
   return made;
+}
+
+// A speaker with waves when sound is on, crossed out when off, so the two differ without colour.
+const SPEAKER = "M3 9h4l5-4v14l-5-4H3z";
+const SOUND_MARKS = { on: "M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11", off: "M15.5 9.5l5 5M20.5 9.5l-5 5" };
+
+function speakerIcon(parent: Element) {
+  const drawing = document.createElementNS(SVG, "svg");
+  drawing.setAttribute("viewBox", "0 0 24 24");
+  drawing.setAttribute("class", "sound-picture");
+  drawing.setAttribute("aria-hidden", "true");
+  const [body, mark] = ["speaker", "sound-mark"].map((name) => {
+    const part = document.createElementNS(SVG, "path");
+    part.setAttribute("class", name);
+    drawing.append(part);
+    return part;
+  });
+  body!.setAttribute("d", SPEAKER);
+  parent.append(drawing);
+  return mark!;
 }
 
 // A drawing per rule: two vaults with a gem each, a gem lighting its row and column, a gem with a ring no other may enter.
@@ -64,6 +85,9 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
   let reached = loadLevel(store, progressKey, levels.length);
   const asked = askedLevel(location.pathname, location.search, levels.length);
   let level = asked ?? reached;
+  const soundStore = soundKey(location.pathname);
+  let soundOn = loadSound(store, soundStore);
+  const audio = speaker(() => openAudio(window), soundOn, () => performance.now());
   let board: Board;
   let game: Game;
   let input: ReturnType<typeof gestures>;
@@ -78,7 +102,11 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
   const label = element("div", "level", bar);
   const levelName = element("strong", "level-name", label);
   const levelTotal = element("span", "level-total", label);
-  const switcher = element("button", "language", bar);
+  const controls = element("div", "controls", bar);
+  const soundButton = element("button", "sound", controls);
+  soundButton.type = "button";
+  const soundMark = speakerIcon(soundButton);
+  const switcher = element("button", "language", controls);
   switcher.type = "button";
 
   const area = element("div", "board-area", root);
@@ -159,6 +187,9 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     switcher.textContent = texts.switchTo;
     switcher.lang = language === "en" ? "de" : "en";
     switcher.setAttribute("aria-label", texts.switchLabel);
+    soundButton.setAttribute("aria-label", texts.sound);
+    soundButton.setAttribute("aria-pressed", String(soundOn));
+    soundMark.setAttribute("d", SOUND_MARKS[soundOn ? "on" : "off"]);
     hearts.replaceChildren(
       ...[0, 1, 2].map((i) => {
         const heart = document.createElement("span");
@@ -201,7 +232,10 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
 
   function make(move: Move | null): void {
     if (!move) return;
+    const before = game;
     game = play(game, move);
+    const sound = soundFor(before, game);
+    if (sound) audio.play(sound);
     // Saved at the win, so closing the game on the result box loses nothing.
     if (game.status === "won" && asked === null && level === reached && level < levels.length) {
       reached = level + 1;
@@ -252,6 +286,21 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     saveLanguage(store, key, language);
     render();
   });
+  soundButton.addEventListener("click", () => {
+    soundOn = !soundOn;
+    saveSound(store, soundStore, soundOn);
+    audio.turn(soundOn);
+    audio.unlock();
+    render();
+  });
+  // Capture, so sound is unlocked before the board acts on the same touch. The board's taps never become clicks.
+  for (const type of ["pointerup", "touchend", "click"] as const) {
+    document.addEventListener(type, () => audio.unlock(), { capture: true });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") audio.close();
+  });
+  window.addEventListener("pagehide", () => audio.close());
   function go(to: number): void {
     start(to);
     render();

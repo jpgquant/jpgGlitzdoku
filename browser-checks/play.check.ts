@@ -144,8 +144,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       const sizeOf = (level: number) => levels[level - 1]!.vaults.length;
       assert.equal(await title(), "Level 1");
       assert.equal(await squares(), sizeOf(1) ** 2);
-      // The language switch is the only button on the screen while a board is being played.
-      assert.equal(await page.locator("button:visible").count(), 1);
+      // While a board is played there are two buttons, sound and language: no way back and no hint.
+      assert.deepEqual(await page.locator("button:visible").evaluateAll((all) => all.map((b) => b.className)), ["sound", "language"]);
       for (const gem of solutionOf(1)) await place(page, gem, true);
       await page.locator(".again").waitFor({ state: "visible" });
       assert.equal(await page.locator(".again").textContent(), en.next);

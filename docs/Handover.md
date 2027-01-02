@@ -23,7 +23,7 @@ Set by Claude on 1 Jan 2027 with Juan's yes, after checking every file, commit, 
 | Item | What to do | Notes for this product |
 |---|---|---|
 | Repo access | Add them as a collaborator, or they fork the repo | Public repo `jpgquant/jpgGlitzdoku` |
-| Data | None | Only the language and level reached are kept, on the device |
+| Data | None | Only the language, level reached and sound choice are kept, on the device |
 | Secrets | They create their own; never share Juan's | `FACTORY_BOARD_TOKEN` only |
 | Board | Their own GitHub Project and `FACTORY_BOARD_TOKEN`, or remove `board.yml` | Juan's token has only the `project` scope, because this repo is public, and expires after 90 days |
 | Codex review | They connect the repo in their own Codex settings | Reads `## Code Review Rules` in `AGENTS.md` |

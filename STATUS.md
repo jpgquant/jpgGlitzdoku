@@ -4,15 +4,14 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels are made; sound is next, then the outside review.
+On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels are made; sound is made; the outside review is next.
 
 ## Phase
 
-S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is being built ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)).
+S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is done ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)).
 
 ## Priorities
 
-- S2.6, sound.
 - S2.2, the ChatGPT review and fixes for what it finds.
 
 ## Milestones
@@ -34,6 +33,7 @@ S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is do
 - 2 Jan: a label says how many vaults hold a gem (S2.1).
 - 2 Jan: Juan added 100 levels and sound to S2, before the ChatGPT review.
 - 2 Jan: 100 levels from 5 x 5 to 10 x 10, each harder than the last by a computer measure (S2.5).
+- 2 Jan: short sounds, with a button to turn them off (S2.6).
 - S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers
@@ -42,7 +42,7 @@ None.
 
 ## Risks
 
-- The cloud is not an iPhone: Home Screen install, offline play and the block on double-tap zoom are proven only on Juan's devices. He tried the test version in S1 and named no faults.
+- The cloud is not an iPhone: sound, Home Screen install, offline play and the block on double-tap zoom are proven only on Juan's devices. He tried the test version in S1 and named no faults.
 - An installed app shows a new version only on the second start after it is published.
 - Tests prove each level can be solved without guessing and measures harder than the one before; how hard they feel is known when Juan plays them.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. Juan reported no mistaps in S1, so version 1 keeps them.
@@ -55,4 +55,4 @@ None.
 
 ## Next action
 
-Build S2.6, sound ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)).
+Start S2.2, the ChatGPT review, in a new thread.
