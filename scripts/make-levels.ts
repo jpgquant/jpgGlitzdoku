@@ -6,18 +6,18 @@ import { findSolutions } from "../src/rules/solver.ts";
 import { rate } from "./rate.ts";
 
 // Per level: size, hardest kind of step, points from and to, and the size of its smallest vault, from and to.
-// A vault of one square is a free first gem, so the later levels have none.
+// A vault of one square is a free first gem, so only the first levels have one.
 const LADDER = [
-  [5, 1, 5, 5, 1, 1],
-  [6, 1, 6, 6, 1, 1],
-  [7, 1, 7, 7, 1, 1],
-  [7, 2, 9, 12, 1, 2],
-  [7, 2, 13, 16, 1, 2],
-  [8, 2, 18, 22, 2, 3],
-  [8, 3, 27, 32, 2, 3],
-  [9, 3, 35, 42, 2, 3],
-  [9, 3, 45, 55, 2, 4],
-  [10, 3, 58, 80, 2, 4],
+  [7, 2, 10, 10, 1, 1],
+  [7, 2, 13, 13, 1, 2],
+  [7, 2, 16, 16, 1, 2],
+  [8, 2, 17, 17, 2, 3],
+  [8, 2, 20, 20, 2, 3],
+  [8, 2, 23, 23, 2, 3],
+  [8, 3, 35, 38, 2, 3],
+  [9, 3, 51, 57, 2, 4],
+  [9, 3, 60, 66, 2, 4],
+  [10, 3, 70, 91, 2, 4],
 ] as const;
 const LETTERS = "ABCDEFGHIJ";
 // A vault that swallows the board looks like a background, so none may hold much more than a quarter of a big one.
@@ -95,20 +95,62 @@ function board(size: number): BoardData | null {
   return null;
 }
 
-LADDER.forEach(([size, hardest, from, to, least, most], index) => {
-  for (let attempt = 0; ; attempt++) {
-    if (attempt > 200_000) throw new Error(`no board found for level ${index + 1}`);
-    const data = board(size);
-    const rating = data && rate(parseBoard(data));
-    if (!data || !rating || rating.hardest !== hardest || rating.smallestVault < least || rating.smallestVault > most) continue;
+const name = (data: BoardData, square: number) => data.vaults.join("")[square]!;
+
+function judge(data: BoardData) {
+  try {
+    const parsed = parseBoard(data);
+    if (findSolutions(parsed).length !== 1) return null;
     const letters = data.vaults.join("");
-    if ([...letters].some((letter) => letters.split(letter).length - 1 > largestAllowed(size))) continue;
-    if (rating.points < from || rating.points > to) continue;
-    const name = `level-${String(index + 1).padStart(2, "0")}.ts`;
+    const tooBig = [...letters].some((l) => letters.split(l).length - 1 > largestAllowed(parsed.size));
+    return tooBig ? null : rate(parsed);
+  } catch {
+    return null;
+  }
+}
+
+// Very high points are too rare to meet by chance: move one square at a time and keep what does not make it easier.
+function climb(start: BoardData, from: number, to: number, fits: (smallest: number) => boolean): BoardData | null {
+  const size = start.vaults.length;
+  let data = start;
+  let points = judge(data)!.points;
+  for (let move = 0; move < 4000 && points < from; move++) {
+    const square = below(size * size);
+    const near = sides(size, square)[below(sides(size, square).length)]!;
+    const letters = [...data.vaults.join("")];
+    if (letters[square] === name(data, near)) continue;
+    letters[square] = name(data, near);
+    const next = { vaults: data.vaults.map((_, row) => letters.slice(row * size, (row + 1) * size).join("")) };
+    const rating = judge(next);
+    if (!rating || rating.points < points || rating.points > to || !fits(rating.smallestVault)) continue;
+    data = next;
+    points = rating.points;
+  }
+  return points >= from ? data : null;
+}
+
+// A level number as argument makes only that level; that works for the last one, which has its own seed.
+const only = Number(process.argv[2] ?? 0);
+LADDER.forEach(([size, hardest, from, to, least, most], index) => {
+  if (only && only !== index + 1) return;
+  const last = index === LADDER.length - 1;
+  if (last) seed = 20270110;
+  const fits = (smallest: number) => smallest >= least && smallest <= most;
+  for (let attempt = 0; ; attempt++) {
+    if (attempt > 2_000_000) throw new Error(`no board found for level ${index + 1}`);
+    let data = board(size);
+    let rating = data && judge(data);
+    if (!data || !rating || rating.hardest !== hardest || !fits(rating.smallestVault) || rating.points > to) continue;
+    if (last && rating.points < from) {
+      data = climb(data, from, to, fits);
+      rating = data && judge(data);
+    }
+    if (!data || !rating || rating.points < from) continue;
+    const file = `level-${String(index + 1).padStart(2, "0")}.ts`;
     const rows = data.vaults.map((row) => `    "${row}",\n`).join("");
-    writeFileSync(join(import.meta.dirname, "..", "src", "boards", name),
+    writeFileSync(join(import.meta.dirname, "..", "src", "boards", file),
       `import type { BoardData } from "../rules/board.ts";\n\nexport const board: BoardData = {\n  vaults: [\n${rows}  ],\n};\n`);
-    console.log(`level ${index + 1}: ${size} x ${size}, kind ${hardest}, ${rating.points} points, ${attempt} tries`);
+    console.log(`level ${index + 1}: ${size} x ${size}, kind ${rating.hardest}, ${rating.points} points, ${attempt} tries`);
     break;
   }
 });

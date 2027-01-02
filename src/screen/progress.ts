@@ -2,7 +2,8 @@ import { folderOf } from "./folder.ts";
 import type { Store } from "./language.ts";
 
 export function levelKey(path: string): string {
-  return `glitzdoku:${folderOf(path)}:level`;
+  // A new set of boards gets a new number, so progress through the old set does not skip anyone ahead.
+  return `glitzdoku:${folderOf(path)}:level:2`;
 }
 
 // The highest level reached, from 1. Anything else that is stored, or no storage at all, means level 1.

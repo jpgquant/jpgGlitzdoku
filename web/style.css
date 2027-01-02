@@ -5,6 +5,9 @@
   --line: #f2f4f7;
 }
 * { box-sizing: border-box; }
+/* Safari on iPhone may zoom on a double tap of any element that does not say otherwise, so every element does. */
+* { touch-action: manipulation; }
+.board, .board * { touch-action: none; }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -14,7 +17,6 @@ body {
   color: var(--text);
   font-family: system-ui, sans-serif;
   text-align: center;
-  touch-action: manipulation;
 }
 main {
   width: min(100%, 30rem, max(20rem, 100dvh - 17rem));
@@ -32,9 +34,6 @@ button {
   cursor: pointer;
 }
 .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
-.stepper { display: flex; align-items: center; gap: 0.15rem; }
-.step { width: 2rem; padding: 0; font-size: 1.4rem; }
-.step:disabled { opacity: 0.3; cursor: default; }
 .level { display: flex; flex-direction: column; min-width: 3.5rem; line-height: 1.2; font-size: 0.95rem; }
 .level-total { font-size: 0.75rem; color: #bcb4d0; }
 .language { padding: 0 0.5rem; }
@@ -48,7 +47,6 @@ button {
   aspect-ratio: 1;
   border: 2px solid var(--line);
   border-radius: 4px;
-  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
