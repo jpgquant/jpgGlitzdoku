@@ -4,15 +4,15 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan started the build on 2 Jan. The rules and the first board are done; the screen is next.
+On track: Juan started the build on 2 Jan. The rules and the first board are done; the screen is being built.
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)); S1.2 is next.
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)); S1.2, the screen, is being built.
 
 ## Priorities
 
-- S1.2, the screen, in its own thread.
+- S1.2, the screen.
 
 ## Milestones
 
@@ -43,4 +43,4 @@ None.
 
 ## Next action
 
-The builder starts S1.2, the screen.
+The builder finishes S1.2, the screen.
