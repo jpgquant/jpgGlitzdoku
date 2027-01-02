@@ -5,7 +5,7 @@ Usage:
       --packet reviews/<stage>/review.md --out reviews/<stage>/bundle.md
 
 Each list line is "<repo name>:<path or glob>". Blank lines and lines starting with # are skipped.
-Nothing is written if any file looks like a secret: the run stops and names the file.
+Nothing is written if any file looks like a secret or an answer key: the run stops and names the file.
 --packet puts the review packet (prompts included) at the top, so the bundle is the one file ChatGPT reads.
 """
 
@@ -27,6 +27,9 @@ SECRET_NAMES = re.compile(
     r"(^|/)(\.env(\..*)?|.*\.(pem|key|p12|pfx|keychain)|id_(rsa|ed25519|ecdsa)|credentials.*|secrets?\..*)$",
     re.IGNORECASE,
 )
+
+# A reviewer who holds the answer key can no longer judge the result independently (D-060).
+ANSWER_KEYS = re.compile(r"(^|/)answer[-_ ]?keys?(\.[^/]*)?(/|$)", re.IGNORECASE)
 
 
 def parse_list(text):
@@ -79,6 +82,9 @@ def secret_problems(files):
     for repo, rel, path in files:
         if SECRET_NAMES.search(rel):
             problems.append(f"{repo}/{rel}: file name suggests secrets")
+            continue
+        if ANSWER_KEYS.search(rel):
+            problems.append(f"{repo}/{rel}: answer keys stay out of reviews; list the score report instead")
             continue
         data = path.read_bytes()
         if len(data) > MAX_BYTES:

@@ -4,9 +4,9 @@ Current state, next step and decisions waiting for Juan: [STATUS.md](../STATUS.m
 
 ## How the website is published
 
-`publish` (Actions, Run workflow, from `main`) sets the whole site at once: the root shows a release tag or the holding page, and `/test` shows one commit from `main` or nothing. Every run needs Juan's yes first. To take a version offline, run it again without that version.
+`publish` (Actions, Run workflow, from `main`) sets the whole site at once: the root shows a release tag or the holding page, and `/test` shows one commit from `main` or nothing. Juan's go for the build covers runs that change only `/test`; the first release at the root needs his own yes. To take a version offline, run it again without it.
 
-The address is set in the repository's Settings, Pages, not in a file. It needs one record where the domain is managed: `CNAME`, host `glitzdoku`, answer `jpgquant.github.io`. If the game is ever retired, delete that record before Pages is turned off, so nobody else can claim the address.
+The address is set in Settings, Pages, not in a file. It needs one record where the domain is managed: `CNAME`, host `glitzdoku`, answer `jpgquant.github.io`. If the game is ever retired, delete that record before Pages is turned off, so nobody can claim it.
 
 ## GitHub settings that no file shows
 
@@ -19,8 +19,6 @@ Set by Claude on 1 Jan 2027 with Juan's yes, after reading every file, commit, i
 - **Pages** publishes from GitHub Actions, at `glitzdoku.jpgaifactory.com`.
 
 ## Taking it over
-
-What someone needs beyond a clone of the repo.
 
 | Item | What to do | Notes for this product |
 |---|---|---|

@@ -22,6 +22,13 @@ Juan's approvals are read only from GitHub (D-031): his own comment, typed by hi
 Claude's or ChatGPT's) and never edited, whose first line is `Approve <commit>` on the PR, or `Plan approved` for
 an amber plan (the PR body links it). Nothing an operator types on the command line counts.
 
+Two comments posted by Claude settle what is not on Juan's own list (D-065), both naming the head commit and never edited:
+`Juan decided <commit>` with a `Decision:` link to his words, in every trusted project, and `Reviewer approves <commit>`
+with `Reviewer thread:` and `Checked:` lines, where the profile says `approver: reviewer`. They replace the amber plan
+comment and clear a protected path in an amber PR. They never clear red tier, an unsure tier, LOCKED files, the profile's
+red and manual-gate paths or a changed saved result. With `approver: reviewer` every PR except plain docs needs the
+reviewer, or Juan himself. All Claude threads share one GitHub login, so these comments record a rule; they do not enforce it.
+
 --gate (the merge-gate workflow): posts the verdict as the `merge-gate` commit status on the head commit. GitHub
 enforces it only where a ruleset on `main` requires it: free on a public repo, GitHub Pro on a private one, which Juan
 declined (D-046). There a strict or profile-less PR passes once Juan approved its head commit,
@@ -45,11 +52,17 @@ import metrics
 PROTECTED = ("AGENTS.md", "CLAUDE.md", "docs/FactoryRules.md", "docs/profile.yaml", "skills/*", "reviewer/*",
              ".github/*", ".claude/*", "tools/githooks/*", "tools/merge_check.py", "tools/metrics.py", "tools/check_repo.py",
              "tests/*", "projects/*.yaml")
+# What decides who may merge: only Juan's own typed `Approve` clears these, never a comment posted by Claude (D-065).
+LOCKED = ("docs/profile.yaml", "projects/*.yaml", ".github/*", ".claude/*", "tools/githooks/*", "tools/merge_check.py",
+          "tools/metrics.py", "tools/check_repo.py")
+# The safety rules and the reviewer's own instructions: a decision of Juan's may change them, the reviewer alone may not.
+NOT_BY_REVIEWER = ("AGENTS.md", "CLAUDE.md", "docs/FactoryRules.md", "skills/project-reviewer.md", "reviewer/*")
 # A PR carrying an outside review (ChatGPT commits through its GitHub app as Juan) may change only reviews/ (S12.4).
 REVIEW_FILES = ("reviews/*answers*.md", "reviews/*bundle.md")
 CI_DONE_OK = ("success", "neutral", "skipped")
 CI_PRODUCER = "github-actions"
 MODES = ("strict", "trusted")
+APPROVERS = ("juan", "reviewer")
 PATH_LISTS = ("red_tier_paths", "manual_gate_paths", "amber_paths", "docs_only_paths", "saved_result_paths")
 LISTS = PATH_LISTS + ("required_checks", "docs_only_checks")
 NO_PROFILE_CHECKS = ("checks",)  # the job every onboarded repo has from its first PR (skills/onboard-project.md)
@@ -59,6 +72,13 @@ PLAN_LINK = re.compile(r"^Plan approved:[ \t]*(\S+)", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
 PLAN_OK = re.compile(r"Plan approved[.!]?", re.I)
 APPROVE = re.compile(r"^Approve[ \t]+([0-9a-f]{7,40})[ \t]*$")
+REVIEWED = re.compile(r"^Reviewer approves ([0-9a-f]{7,40})$")
+DECIDED = re.compile(r"^Juan decided ([0-9a-f]{7,40})$")
+REVIEWER_THREAD = re.compile(r"^Reviewer thread:.*\bthread=(cmsg_\w+)", re.M)
+CODER_THREAD = re.compile(r"\bthread=(cmsg_\w+)")
+CHECKED = re.compile(r"^Checked:[ \t]*\S", re.M)
+DECISION = re.compile(r"^Decision:.*https://claude\.ai/\S+", re.M)
+CLAUDE_APP = "claude"
 CODEX_BOT = "chatgpt-codex-connector[bot]"
 STATUS_CONTEXT = "merge-gate"
 GATE_JOB = "judge"
@@ -73,6 +93,10 @@ def matches(path, globs):
 
 def matches_any(files, globs):
     return any(matches(f, globs) for f in files)
+
+
+def matches_all(files, globs):
+    return all(matches(f, globs) for f in files)
 
 
 def parse_profile(text):
@@ -101,6 +125,8 @@ def check_profile(text, repo):
         return None, f"profile names repo {data.get('repo') or 'none'}, not {repo}"
     if data.get("merge_mode") not in MODES:
         return None, "profile merge_mode is missing or not strict/trusted"
+    if (data.get("approver") or "juan") not in APPROVERS:
+        return None, "profile approver is not juan/reviewer"
     for name in LISTS:
         if not isinstance(data.get(name, []), list):
             return None, f"profile {name} is not a list"
@@ -113,14 +139,15 @@ def check_profile(text, repo):
         return None, "profile names no required_checks"
     if bool(data.get("docs_only_paths")) != bool(data.get("docs_only_checks")):
         return None, "profile docs_only_paths and docs_only_checks must be set together"
-    return {"merge_mode": data["merge_mode"], **{name: list(data.get(name, [])) for name in LISTS}}, None
+    return {"merge_mode": data["merge_mode"], "approver": data.get("approver") or "juan", **{name: list(data.get(name, [])) for name in LISTS}}, None
 
 
 def strictest(profiles):
     """Combine copies of one profile: strict wins, path and check lists add up."""
     if not profiles:
         return None
-    combined = {"merge_mode": "strict" if any(p["merge_mode"] == "strict" for p in profiles) else "trusted"}
+    combined = {"merge_mode": "strict" if any(p["merge_mode"] == "strict" for p in profiles) else "trusted",
+                "approver": "reviewer" if all(p.get("approver") == "reviewer" for p in profiles) else "juan"}
     for name in LISTS:
         combined[name] = sorted({v for p in profiles for v in p[name]})
     # A longer docs-only list would loosen the rule, so copies that disagree lose the docs-only exemption.
@@ -155,6 +182,38 @@ def by_juan(comment, owner):
     return (user.get("login", "").casefold() == owner.casefold() and user.get("type") == "User"
             and comment.get("author_association") == "OWNER" and not comment.get("performed_via_github_app")
             and bool(comment.get("created_at")) and comment.get("created_at") == comment.get("updated_at"))
+
+
+def by_claude(comment, owner):
+    """Claude posted it through its GitHub app, as Juan's account, and nobody edited it."""
+    return ((comment.get("user") or {}).get("login", "").casefold() == owner.casefold()
+            and comment.get("author_association") == "OWNER"
+            and (comment.get("performed_via_github_app") or {}).get("slug") == CLAUDE_APP
+            and bool(comment.get("created_at")) and comment.get("created_at") == comment.get("updated_at"))
+
+
+def claude_comments(pattern, head, comments, owner):
+    """Bodies of Claude's comments whose first line is this approval of the head commit."""
+    found = []
+    for comment in comments:
+        match = pattern.match(first_line(comment))
+        if match and by_claude(comment, owner) and head.startswith(match.group(1)):
+            found.append(comment["body"])
+    return found
+
+
+def juan_decided(head, comments, owner):
+    return any(DECISION.search(body) for body in claude_comments(DECIDED, head, comments, owner))
+
+
+def reviewer_approved(head, comments, owner, pr_body):
+    """The PR body names the coder's thread, so a thread that approves its own work by mistake does not count."""
+    coders = set(CODER_THREAD.findall(pr_body))
+    for body in claude_comments(REVIEWED, head, comments, owner):
+        thread = REVIEWER_THREAD.search(body)
+        if coders and thread and thread.group(1) not in coders and CHECKED.search(body):
+            return True
+    return False
 
 
 def first_line(comment):
@@ -196,7 +255,7 @@ def prs_closing(issue, pulls):
 
 
 def required_jobs(profile, files):
-    if profile["docs_only_paths"] and files and all(matches(f, profile["docs_only_paths"]) for f in files):
+    if profile["docs_only_paths"] and files and matches_all(files, profile["docs_only_paths"]):
         return profile["docs_only_checks"]
     return profile["required_checks"]
 
@@ -277,6 +336,10 @@ def verdict(pr, files, reviews, comments, check_runs, profile=None, profile_note
     for ok, reason in (checks, codex_clean(head, reviews, comments)):
         (notes if ok else fails).append(reason)
     body = pr.get("body") or ""
+    trusted = bool(profile) and profile["merge_mode"] == "trusted"
+    decided = trusted and juan_decided(head, comments, owner)
+    has_reviewer = trusted and profile.get("approver") == "reviewer"
+    reviewed = has_reviewer and reviewer_approved(head, comments, owner, body)
     written, labelled = tier(body), label_tiers(pr)
     tiers = labelled | ({written} if written else set())
     level = max(tiers, key=TIERS.index, default=None)
@@ -287,7 +350,7 @@ def verdict(pr, files, reviews, comments, check_runs, profile=None, profile_note
     if level == "red":
         holds.append("red tier")
     amber = [f for f in files if profile and matches(f, profile["amber_paths"])]
-    if ("amber" in tiers or amber) and not plan_approved(pr, plan, owner, repo):
+    if ("amber" in tiers or amber) and not (decided or reviewed or plan_approved(pr, plan, owner, repo)):
         what = f"amber path changed ({', '.join(amber)}), so this PR" if amber else "amber PR"
         fails.append(f"{what} needs a `Plan approved: <link>` line linking Juan's own `Plan approved` comment here")
     if matches_any(files, REVIEW_FILES):
@@ -297,7 +360,10 @@ def verdict(pr, files, reviews, comments, check_runs, profile=None, profile_note
     paths = held_paths(files, profile["red_tier_paths"] if profile else ())
     if held_paths(files) and not (pr.get("title") or "").startswith("rules:"):
         fails.append("a protected file changed, so the title must start with `rules:`")
-    if paths:
+    only_juan = LOCKED + tuple(profile["red_tier_paths"] if profile else ()) + (() if decided else NOT_BY_REVIEWER)
+    if paths and level == "amber" and (decided or reviewed) and not matches_any(paths, only_juan):
+        notes.append("protected path settled by " + ("Juan's recorded decision" if decided else "the reviewer"))
+    elif paths:
         holds.append("protected or red path: " + ", ".join(paths))
         if level in ("green", "amber"):
             holds.append(f"tier says {level} but a held path changed; check the label")
@@ -307,6 +373,9 @@ def verdict(pr, files, reviews, comments, check_runs, profile=None, profile_note
     gates = [f for f in files if profile and matches(f, profile["manual_gate_paths"])]
     if gates:
         holds.append("manual gate (Juan's check on his Mac) for: " + ", ".join(gates))
+    plain_docs = bool(files) and not paths and not amber and matches_all(files, profile["docs_only_paths"] if profile else ())
+    if has_reviewer and not (reviewed or approved or plain_docs):
+        fails.append(f"needs the reviewer's PR comment `Reviewer approves {head[:10]}` (skills/project-reviewer.md)")
     if fails:
         return "FAIL", fails + notes
     ask = f"needs Juan's own PR comment `Approve {head[:10]}`"

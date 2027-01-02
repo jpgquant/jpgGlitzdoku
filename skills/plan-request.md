@@ -1,6 +1,6 @@
 # Plan a request
 
-Use when a request is bigger than one PR. Tier: amber (Juan approves the plan once).
+Use when a request is bigger than one PR. Tier: amber (the plan is approved once, by Juan or the reviewer).
 
 1. Restate the request in one sentence. List open questions; answer what you can from the repo, and ask Juan only what you cannot.
 2. Write the plan as a GitHub issue labelled `plan`, one screen:
