@@ -5,7 +5,7 @@ import { en, type Texts } from "../texts/en.ts";
 import { gestures } from "./gestures.ts";
 import { loadLanguage, saveLanguage, storageKey, type Language } from "./language.ts";
 import { askedLevel, levelKey, loadLevel, saveLevel } from "./progress.ts";
-import { loadSound, openAudio, saveSound, soundFor, soundKey, speaker } from "./sound.ts";
+import { loadSound, openAudio, saveSound, newMarks, soundFor, soundKey, speaker } from "./sound.ts";
 
 const TEXTS: Record<Language, Texts> = { en, de };
 const SVG = "http://www.w3.org/2000/svg";
@@ -235,7 +235,7 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     const before = game;
     game = play(game, move);
     const sound = soundFor(before, game);
-    if (sound) audio.play(sound);
+    if (sound) audio.play(sound, sound === "mark" ? newMarks(before, game) : 1);
     // Saved at the win, so closing the game on the result box loses nothing.
     if (game.status === "won" && asked === null && level === reached && level < levels.length) {
       reached = level + 1;
