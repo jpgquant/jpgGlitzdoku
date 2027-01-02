@@ -39,6 +39,10 @@ The offline risk (#1, #2) and the second-tab risk (#3) are fixed and merged. Wha
 | 19 | `README.md` says the game is not online; do not move a published tag; do not force the release to meet the date | part 3 | Record for S2.3 | | none |
 | 20 | The reviewer could not tell the step-ins, time and extra spend the release test asks for | part 1: cannot tell | Record for S2.3: count them from the pull requests and `Step-in:` issues, and ask the owner on a card | Factory test lines in the vision | none |
 
+## Result of the level order (#7)
+
+Measured over 400 solving orders that were not used for sorting. Of the 99 steps from one level to the next, 45 went down before and 16 do now. Of those 16, 12 are inside a board size, by at most 2.3%, and 4 are where the board gets bigger. The owner accepted the drop at a bigger board, on a card on 3 January.
+
 ## Errors the reviewer found in the packet
 
 - A win offers the next level, not a replay (#6).
