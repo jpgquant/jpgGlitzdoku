@@ -61,11 +61,33 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }
   }
 
-  test(`${name}: each rule has a picture with one gem and the squares it rules out`, () =>
+  test(`${name}: each rule's picture shows what the rule says`, () =>
     run(PHONE, async (page) => {
-      const pictures = await page.locator(".rule").evaluateAll((rules) => rules.map((rule) =>
-        [rule.querySelectorAll(".rule-gem").length, rule.querySelectorAll(".cross").length, rule.querySelector(".rule-text")!.textContent]));
-      assert.deepEqual(pictures, [[1, 4, en.ruleVaults], [1, 4, en.ruleLines], [1, 8, en.ruleTouch]]);
+      const shown = await page.locator(".rule").evaluateAll(([vaults, lines, touch]) => {
+        const all = (rule: Element, part: string) => [...rule.querySelectorAll<SVGGeometryElement>(part)];
+        const middle = (part: SVGGeometryElement) => {
+          const box = part.getBBox();
+          return new DOMPoint(box.x + box.width / 2, box.y + box.height / 2);
+        };
+        const gem = middle(all(lines!, ".rule-gem")[0]!);
+        const ringed = middle(all(touch!, ".rule-gem")[0]!);
+        const halo = middle(all(touch!, ".halo")[0]!);
+        return {
+          gemsPerVault: all(vaults!, ".shape").map((shape) => all(vaults!, ".rule-gem").filter((g) => shape.isPointInFill(middle(g))).length),
+          beams: all(lines!, ".beam").map((beam) => {
+            const box = beam.getBBox();
+            return [beam.isPointInFill(gem), Math.max(box.width, box.height)];
+          }),
+          ringAroundGem: [halo.x === ringed.x, Math.abs(halo.y - ringed.y) < 1],
+          texts: [vaults!, lines!, touch!].map((rule) => rule.querySelector(".rule-text")!.textContent),
+        };
+      });
+      assert.deepEqual(shown, {
+        gemsPerVault: [1, 1],
+        beams: [[true, 30], [true, 30]],
+        ringAroundGem: [true, true],
+        texts: [en.ruleVaults, en.ruleLines, en.ruleTouch],
+      });
     }));
 
   for (const [size, device, touch] of [["desktop", {}, false], ["iPhone", PHONE, true]] as const) {

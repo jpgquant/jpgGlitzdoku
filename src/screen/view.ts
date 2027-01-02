@@ -9,13 +9,6 @@ const TEXTS: Record<Language, Texts> = { en, de };
 const SVG = "http://www.w3.org/2000/svg";
 const VAULT_COLOURS = 10;
 
-// One 3 x 3 example per rule: where the gem is, and which squares it therefore rules out.
-const PICTURES = [
-  { name: "ruleVaults", vault: [0, 1, 2, 3, 6], gem: 0, crossed: [1, 2, 3, 6] },
-  { name: "ruleLines", vault: [], gem: 4, crossed: [1, 3, 5, 7] },
-  { name: "ruleTouch", vault: [], gem: 4, crossed: [0, 1, 2, 3, 5, 6, 7, 8] },
-] as const;
-
 const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
 
@@ -26,23 +19,38 @@ function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: s
   return made;
 }
 
-function picture({ vault, gem, crossed }: (typeof PICTURES)[number], parent: Element): void {
+// A drawing per rule: two vaults with a gem each, a gem lighting its row and column, a gem with a ring no other may enter.
+const PICTURES = {
+  ruleVaults: [
+    ["path", { d: "M2 2H20V13H13V28H2Z", class: "shape vault-2" }],
+    ["path", { d: "M20 2H28V28H13V13H20Z", class: "shape vault-0" }],
+    ["path", gemAt(8.5, 8)],
+    ["path", gemAt(20.5, 21)],
+  ],
+  ruleLines: [
+    ["rect", { x: "0", y: "11.5", width: "30", height: "7", rx: "3.5", class: "beam row" }],
+    ["rect", { x: "11.5", y: "0", width: "7", height: "30", rx: "3.5", class: "beam column" }],
+    ["path", gemAt(15, 15)],
+  ],
+  ruleTouch: [
+    ["circle", { cx: "15", cy: "15", r: "13.5", class: "halo" }],
+    ["path", gemAt(15, 15)],
+  ],
+} as const;
+
+function gemAt(x: number, y: number) {
+  return { d: `M${x - 2.5} ${y - 4.75}h5l2.5 3-5 6.5-5-6.5z`, class: "rule-gem" };
+}
+
+function picture(name: keyof typeof PICTURES, parent: Element): void {
   const drawing = document.createElementNS(SVG, "svg");
   drawing.setAttribute("viewBox", "0 0 30 30");
   drawing.setAttribute("class", "rule-picture");
   drawing.setAttribute("aria-hidden", "true");
-  const draw = (tag: "rect" | "path", attributes: Record<string, string>) => {
+  for (const [tag, attributes] of PICTURES[name]) {
     const part = document.createElementNS(SVG, tag);
-    for (const [name, value] of Object.entries(attributes)) part.setAttribute(name, value);
+    for (const [attribute, value] of Object.entries(attributes)) part.setAttribute(attribute, value);
     drawing.append(part);
-  };
-  for (let square = 0; square < 9; square++) {
-    const x = (square % 3) * 10;
-    const y = Math.floor(square / 3) * 10;
-    const inVault = (vault as readonly number[]).includes(square);
-    draw("rect", { x: String(x + 0.5), y: String(y + 0.5), width: "9", height: "9", rx: "1", class: inVault ? "in-vault" : "plain" });
-    if ((crossed as readonly number[]).includes(square)) draw("path", { d: `M${x + 3} ${y + 3}l4 4m0-4l-4 4`, class: "cross" });
-    if (square === gem) draw("path", { d: `M${x + 3} ${y + 2}h4l2 2.6-4 5.4-4-5.4z`, class: "rule-gem" });
   }
   parent.append(drawing);
 }
@@ -108,10 +116,10 @@ export function show(board: Board, root: HTMLElement): void {
   });
 
   const rules = element("ul", "rules", root);
-  const ruleItems = PICTURES.map((example) => {
+  const ruleItems = (["ruleVaults", "ruleLines", "ruleTouch"] as const).map((name) => {
     const item = element("li", "rule", rules);
-    picture(example, item);
-    return { name: example.name, text: element("span", "rule-text", item) };
+    picture(name, item);
+    return { name, text: element("span", "rule-text", item) };
   });
   const howTo = element("p", "how-to", root);
 
