@@ -384,3 +384,21 @@ test("chromium, iPhone: a finger drag marks a column and the page does not scrol
     await browser.close();
   }
 });
+
+for (const [name, engine] of Object.entries({ chromium, webkit })) {
+  test(`${name}: winning in a tab that is behind keeps the level another tab reached`, async () => {
+    const browser = await engine.launch();
+    try {
+      const page = await open(browser, {}, [], "1");
+      await page.evaluate((key) => localStorage.setItem(key, "20"), LEVEL_KEY);
+      for (const gem of solutionOf(1)) {
+        await place(page, gem, false);
+        await pause(page);
+      }
+      assert.equal(await page.locator(".result-title").textContent(), en.wonTitle);
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key), LEVEL_KEY), "20");
+    } finally {
+      await browser.close();
+    }
+  });
+}

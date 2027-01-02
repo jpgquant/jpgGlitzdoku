@@ -1,8 +1,8 @@
 export const en = {
   ruleVaults: "Every vault holds exactly one gem.",
-  ruleLines: "Each row and column holds only one gem.",
+  ruleLines: "Each row and column holds exactly one gem.",
   ruleTouch: "Gems never touch, not even at a corner.",
-  howTo: "Tap to mark. Drag to mark several. Double-tap to place a gem.",
+  howTo: "Tap to mark. Drag along a row or column to mark several. Double-tap to place a gem. Each board has one solution: a gem anywhere else costs a heart.",
   hearts: "Hearts left: {count}",
   vaults: "Vaults with a gem: {count} of {total}",
   vaultCount: "{count} of {total} vaults",

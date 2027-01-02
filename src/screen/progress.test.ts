@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { askedLevel, levelKey, loadLevel, saveLevel } from "./progress.ts";
+import { askedLevel, levelKey, loadLevel, saveLevel, saveReached } from "./progress.ts";
 
 function memory(start: Record<string, string> = {}) {
   const kept = new Map(Object.entries(start));
@@ -14,6 +14,14 @@ test("the level reached is kept", () => {
   const store = memory();
   saveLevel(store, "k", 7);
   assert.equal(loadLevel(store, "k", 10), 7);
+});
+
+test("a tab that is behind does not lower the level another tab reached", () => {
+  const store = memory({ k: "7" });
+  saveReached(store, "k", 3, 10);
+  assert.equal(loadLevel(store, "k", 10), 7);
+  saveReached(store, "k", 8, 10);
+  assert.equal(loadLevel(store, "k", 10), 8);
 });
 
 test("nothing stored, or something that is not a level, starts at level 1", () => {

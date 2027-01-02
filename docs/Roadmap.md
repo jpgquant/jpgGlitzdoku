@@ -59,8 +59,8 @@ Done when: every success line in the [vision](ProjectVision.md) is true and Juan
 | S2.1 | Fixes from Juan's test, and automatic checks in Safari's and Chrome's engines ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)) | ✅ verified (tests in its PR) | Claude |
 | S2.5 | 100 levels, 5 x 5 to 10 x 10, each a bit harder, made at random once and the same for every player, as Juan asked. Runs before S2.2 ([#30](https://github.com/jpgquant/jpgGlitzdoku/issues/30)) | ✅ verified (tests in [#31](https://github.com/jpgquant/jpgGlitzdoku/pull/31)) | Claude |
 | S2.6 | Sound, as Juan asked. Runs before S2.2 ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)) | ✅ verified (tests in [#34](https://github.com/jpgquant/jpgGlitzdoku/pull/34)) | Claude |
-| S2.2 | Independent ChatGPT review, and fixes for what it finds (`skills/stage-review.md`) | ⏳ | Juan pastes one prompt, Claude fixes |
-| S2.3 | GitHub release and version 1 online | ⏳ | Claude, red: Juan approves |
+| S2.2 | Independent ChatGPT review, and fixes for what it finds ([#37](https://github.com/jpgquant/jpgGlitzdoku/issues/37), [triage](../reviews/s2-2027-01-03/triage.md)) | 🔵 now | Juan pastes one prompt, Claude fixes |
+| S2.3 | Juan tries the final test version, then GitHub release and version 1 online ([#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39)) | ⏳ | Claude, red: Juan approves |
 | S2.4 | Solve levels 1 to 5 on the iPhone and one level on the Mac, and close the acceptance issue | ⏳ | Juan, about 20 minutes |
 
 ### S3 Grow or finish ⏳

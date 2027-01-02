@@ -84,3 +84,11 @@ test("a cancelled touch does nothing, and reset forgets the last tap", () => {
   input.reset();
   assert.deepEqual(tap(input, 0, 200), { type: "tap", square: 0 });
 });
+
+test("a press the system cuts off ends a waiting double tap", () => {
+  const input = gestures(SIZE);
+  tap(input, 5, 0);
+  input.down(1, 1, 100);
+  input.cancel();
+  assert.deepEqual(tap(input, 5, 200), { type: "tap", square: 5 });
+});

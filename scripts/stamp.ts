@@ -16,7 +16,10 @@ export function stamp(folder: string): void {
   const blank = code.replace(/^const (VERSION|FILES)\b.*$/gm, "");
   hash.update(blank);
   for (const file of files) hash.update(`\0${file}\0`).update(readFileSync(join(folder, file)));
-  const lines = { VERSION: JSON.stringify(hash.digest("hex").slice(0, 16)), FILES: JSON.stringify(["./", ...files]) };
+  const fingerprint = (file: string) => createHash("sha256").update(readFileSync(join(folder, file))).digest("hex");
+  // "./" is the address the page itself is opened by, and answers with index.html.
+  const kept = [["./", fingerprint("index.html")], ...files.map((file) => [file, fingerprint(file)])];
+  const lines = { VERSION: JSON.stringify(hash.digest("hex").slice(0, 16)), FILES: JSON.stringify(kept) };
   for (const [name, value] of Object.entries(lines)) {
     const line = new RegExp(`^const ${name} = .*;$`, "m");
     if (!line.test(code)) throw new Error(`${WORKER} has no line for ${name}`);
