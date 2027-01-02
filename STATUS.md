@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/Roadmap.md).
+Updated 2027-01-03 by the builder. Every stage in order: [docs/Roadmap.md](docs/Roadmap.md).
 
 ## Overall status
 
@@ -34,6 +34,7 @@ S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is do
 - 2 Jan: Juan added 100 levels and sound to S2, before the ChatGPT review.
 - 2 Jan: 100 levels from 5 x 5 to 10 x 10, each harder than the last by a computer measure (S2.5).
 - 2 Jan: short sounds, with a button to turn them off (S2.6).
+- 3 Jan: a tick for each new X, by tap or drag, as Juan asked (S2.6).
 - S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers

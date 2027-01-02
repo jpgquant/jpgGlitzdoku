@@ -43,6 +43,25 @@ const recorded = (page: Page) => page.evaluate(() => (window as unknown as { rec
 const hz = (...sounds: Sound[]) => sounds.flatMap((sound) => SOUNDS[sound].map((note) => note.hz));
 const pause = (page: Page) => page.waitForTimeout(450);
 
+// A placed gem starts with a tap, which is an X of its own; these checks listen for what follows.
+const withoutX = (notes: number[]) => notes.filter((note) => note !== SOUNDS.mark[0]!.hz);
+// Any touch lets sound start; this one is away from the board.
+async function wake(page: Page): Promise<void> {
+  await page.locator("h1").click();
+  await page.waitForTimeout(250);
+}
+
+async function drag(page: Page, from: number, to: number, step: number): Promise<void> {
+  const centre = async (square: number) => {
+    const box = (await page.locator(`[data-square="${square}"]`).boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+  await page.mouse.move(...(await centre(from)));
+  await page.mouse.down();
+  for (let square = from + step; square <= to; square += step) await page.mouse.move(...(await centre(square)));
+  await page.mouse.up();
+}
+
 async function tap(page: Page, square: number, touch: boolean): Promise<void> {
   const box = (await page.locator(`[data-square="${square}"]`).boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -75,25 +94,52 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
 
   // Touching only the board, as the first thing done after opening the game.
   for (const [size, device, touch] of [["desktop", {}, false], ["iPhone", PHONE, true]] as const) {
-    test(`${name}, ${size}: a mark is silent, and a right gem, a wrong gem and a win each sound`, () =>
+    test(`${name}, ${size}: from the first touch of the board, a right gem, a wrong gem and a win each sound`, () =>
       run(device, async (page) => {
-        await tap(page, wrong[0]!, touch);
-        await pause(page);
-        assert.deepEqual((await recorded(page)).notes, []);
         await place(page, gems[0]!, touch);
-        assert.deepEqual((await recorded(page)).notes, hz("gem"));
+        assert.deepEqual(withoutX((await recorded(page)).notes), hz("gem"));
         await place(page, wrong[1]!, touch);
-        assert.deepEqual((await recorded(page)).notes, hz("gem", "wrong"));
+        assert.deepEqual(withoutX((await recorded(page)).notes), hz("gem", "wrong"));
         for (const gem of gems.slice(1)) await place(page, gem, touch);
         const between = gems.slice(1, -1).map(() => "gem" as const);
-        assert.deepEqual(await recorded(page), { notes: hz("gem", "wrong", ...between, "won"), opened: 1 });
+        const { notes, opened } = await recorded(page);
+        assert.deepEqual(withoutX(notes), hz("gem", "wrong", ...between, "won"));
+        assert.equal(opened, 1);
+      }));
+
+    test(`${name}, ${size}: a new X sounds once, and taking it away is silent`, () =>
+      run(device, async (page) => {
+        await wake(page);
+        await tap(page, 0, touch);
+        assert.deepEqual((await recorded(page)).notes, hz("mark"));
+        await pause(page);
+        await tap(page, 0, touch);
+        assert.deepEqual((await recorded(page)).notes, hz("mark"));
       }));
   }
+
+  test(`${name}: a drag sounds once for each square it crosses off, and not again over the same ones`, () =>
+    run({}, async (page) => {
+      await wake(page);
+      const four = hz("mark", "mark", "mark", "mark");
+      await drag(page, 0, 3, 1);
+      assert.deepEqual((await recorded(page)).notes, four);
+      await pause(page);
+      await drag(page, 0, 3, 1);
+      assert.deepEqual((await recorded(page)).notes, four);
+    }));
+
+  test(`${name}: a swipe that jumps over squares still sounds once for each new X`, () =>
+    run({}, async (page) => {
+      await wake(page);
+      await drag(page, 0, 3, 3);
+      assert.deepEqual((await recorded(page)).notes, hz("mark", "mark", "mark", "mark"));
+    }));
 
   test(`${name}: the third wrong gem sounds the loss`, () =>
     run(PHONE, async (page) => {
       for (const square of wrong.slice(0, 3)) await place(page, square);
-      assert.deepEqual((await recorded(page)).notes, hz("wrong", "wrong", "lost"));
+      assert.deepEqual(withoutX((await recorded(page)).notes), hz("wrong", "wrong", "lost"));
     }));
 
   // Locking the phone or switching apps hides the page; leaving it sends pagehide.
@@ -109,7 +155,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         await place(page, gems[0]!);
         await page.evaluate(putAway);
         await place(page, gems[1]!);
-        assert.deepEqual(await recorded(page), { notes: hz("gem", "gem"), opened: 2 });
+        const { notes, opened } = await recorded(page);
+        assert.deepEqual(withoutX(notes), hz("gem", "gem"));
+        assert.equal(opened, 2);
       }));
   }
 
@@ -127,7 +175,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.deepEqual(await recorded(page), { notes: [], opened: 0 });
       await button.tap();
       await place(page, gems[1]!);
-      assert.deepEqual(await recorded(page), { notes: hz("gem"), opened: 1 });
+      const { notes, opened } = await recorded(page);
+      assert.deepEqual(withoutX(notes), hz("gem"));
+      assert.equal(opened, 1);
     }));
 
   for (const [how, prepare] of [

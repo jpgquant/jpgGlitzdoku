@@ -2,7 +2,7 @@ import type { Game } from "../rules/game.ts";
 import { folderOf } from "./folder.ts";
 import type { Store } from "./language.ts";
 
-export type Sound = "gem" | "wrong" | "won" | "lost";
+export type Sound = "mark" | "gem" | "wrong" | "won" | "lost";
 export type Note = { hz: number; at: number; length: number; loudness: number; wave: OscillatorType };
 
 // Made for this game. Times are in seconds.
@@ -10,6 +10,8 @@ const note = (hz: number, at: number, length: number, wave: OscillatorType = "tr
   ({ hz, at, length, loudness, wave });
 
 export const SOUNDS: Record<Sound, readonly Note[]> = {
+  // Short and quiet: a drag plays it once for every square it crosses off.
+  mark: [note(1500, 0, 0.04, "triangle", 0.06)],
   gem: [note(660, 0, 0.09), note(990, 0.08, 0.14)],
   wrong: [note(140, 0, 0.25, "sawtooth", 0.08)],
   won: [note(523, 0, 0.14), note(659, 0.1, 0.14), note(784, 0.2, 0.14), note(1047, 0.3, 0.35)],
@@ -19,12 +21,23 @@ export const SOUNDS: Record<Sound, readonly Note[]> = {
 // A sound that cannot start within this time of its move is dropped, never played late.
 const LATE_MS = 200;
 const FADE_IN = 0.015;
+// Between the ticks of one finger movement that made several X's.
+const NEXT_TICK = 0.045;
 
 export function soundFor(before: Game, after: Game): Sound | null {
   if (before.status === "playing" && after.status !== "playing") return after.status;
   if (after.hearts < before.hearts) return "wrong";
-  const gems = (game: Game) => game.squares.filter((square) => square === "gem").length;
-  return gems(after) > gems(before) ? "gem" : null;
+  if (more(before, after, "gem") > 0) return "gem";
+  return newMarks(before, after) > 0 ? "mark" : null;
+}
+
+export function newMarks(before: Game, after: Game): number {
+  return more(before, after, "marked");
+}
+
+function more(before: Game, after: Game, state: Game["squares"][number]): number {
+  const count = (game: Game) => game.squares.filter((square) => square === state).length;
+  return count(after) - count(before);
 }
 
 export function soundKey(path: string): string {
@@ -72,9 +85,10 @@ export function speaker(open: () => Audio, on: boolean, now: () => number) {
     } catch {}
   }
 
-  function start(ready: Audio, sound: Sound): void {
+  function start(ready: Audio, sound: Sound, times: number): void {
+    const notes = Array.from({ length: times }, (_, i) => SOUNDS[sound].map((one) => ({ ...one, at: one.at + i * NEXT_TICK }))).flat();
     try {
-      for (const { hz, at, length, loudness, wave } of SOUNDS[sound]) {
+      for (const { hz, at, length, loudness, wave } of notes) {
         const tone = ready.createOscillator();
         const volume = ready.createGain();
         const from = ready.currentTime + at;
@@ -113,13 +127,13 @@ export function speaker(open: () => Audio, on: boolean, now: () => number) {
       }
       if (audio.state !== "running") resume(audio).catch(() => {});
     },
-    play(sound: Sound): void {
+    play(sound: Sound, times = 1): void {
       const asked = audio;
       if (!on || !asked) return;
-      if (asked.state === "running") return start(asked, sound);
+      if (asked.state === "running") return start(asked, sound, times);
       const at = now();
       resume(asked).then(() => {
-        if (audio === asked && asked.state === "running" && now() - at <= LATE_MS) start(asked, sound);
+        if (audio === asked && asked.state === "running" && now() - at <= LATE_MS) start(asked, sound, times);
       }, () => {});
     },
     // Closing also cuts off a sound that is playing. The next touch opens a new one.
