@@ -2,7 +2,7 @@
 
 One page, plain words. Juan approved it on 1 Jan 2027. Change it only with his approval, and date each change.
 
-Changed 2 Jan 2027 (Juan): 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)); harder start, no way back ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)).
+Changed 2 Jan 2027 (Juan): 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)); harder start, no way back ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)); crossing off ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)).
 
 ## Problem
 
@@ -16,7 +16,7 @@ Juan, on his iPhone and his Mac, for a few minutes at a time. Anyone with the li
 
 The board is a square grid split into coloured vaults. The player places exactly one gem in each vault. No two gems may share a row or a column, or touch, even diagonally. A wrong gem costs one of three hearts.
 
-- **Marking:** tap a square to mark it as empty, or drag across a row or column to mark many at once. Double-tap places a gem.
+- **Marking:** tap a square to mark it as empty, or drag across a row or column to mark many at once. Double-tap places a gem. A right gem crosses off the squares it rules out.
 - **Wrong gem:** any gem that is not part of the one solution counts as wrong, even if it breaks no visible rule yet. The square flashes, a heart goes, and the square stays marked.
 - **Always visible:** the three rules, the hearts, and a row showing which vaults already have their gem.
 - **Feedback:** a short animation when a gem is right.

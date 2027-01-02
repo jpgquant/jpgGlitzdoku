@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseBoard } from "./board.ts";
-import { NO_SOLUTION, ONE_SOLUTION, TWO_SOLUTIONS } from "./boards.fixtures.ts";
+import { FIRST_BOARD, NO_SOLUTION, ONE_SOLUTION, TWO_SOLUTIONS } from "./boards.fixtures.ts";
 import { newGame, play, vaultsWithGem, type Game, type Move } from "./game.ts";
 
 const board = parseBoard(ONE_SOLUTION);
@@ -30,6 +30,36 @@ test("a tap marks a square and a second tap clears it", () => {
 test("a drag marks every square it crosses and never clears one", () => {
   const game = after(tap(0), place(1), { type: "drag", squares: [0, 1, 2, 3] });
   assert.deepEqual(game.squares.slice(0, 4), ["marked", "gem", "marked", "marked"]);
+  // The bottom row touches no gem, so here only the drag can have marked it; dragging again clears nothing.
+  const row: Move = { type: "drag", squares: [12, 13, 14, 15] };
+  assert.deepEqual(after(tap(12), row, row).squares.slice(12), Array(4).fill("marked"));
+});
+
+test("a right gem crosses off its row, its column, its vault and every square touching it", () => {
+  // The gem on square 5 (row 1, column 6) has vault squares such as 10, 12 and 13 that no other rule reaches.
+  const game = play(newGame(parseBoard(FIRST_BOARD)), place(5));
+  const letters = FIRST_BOARD.vaults.join("");
+  const row = [0, 1, 2, 3, 4, 6, 7, 8, 9];
+  const column = [15, 25, 35, 45, 55, 65, 75, 85, 95];
+  const touching = [4, 6, 14, 15, 16];
+  const vault = [...[...letters].keys()].filter((square) => square !== 5 && letters[square] === letters[5]);
+  assert.ok([10, 12, 13].every((square) => vault.includes(square)));
+  const expected = [...new Set([...row, ...column, ...touching, ...vault])].sort((a, b) => a - b);
+  assert.deepEqual([...game.squares.keys()].filter((square) => game.squares[square] === "marked"), expected);
+});
+
+test("crossing off leaves the player's marks, wrong squares and gems as they are", () => {
+  const game = after(place(3), tap(6), place(7));
+  assert.deepEqual([game.squares[3], game.squares[6], game.squares[7]], ["wrong", "marked", "gem"]);
+  assert.equal(after(place(1), place(7)).squares[1], "gem");
+});
+
+test("a wrong gem crosses off no other square", () => {
+  assert.equal(after(place(0)).squares.filter((square) => square !== "empty").length, 1);
+});
+
+test("a crossed-off square can be cleared by a tap, like any mark", () => {
+  assert.equal(after(place(7), tap(3)).squares[3], "empty");
 });
 
 test("a right gem is placed and costs nothing", () => {

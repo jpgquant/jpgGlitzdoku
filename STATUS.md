@@ -8,7 +8,7 @@ On track: Juan started the build on 2 Jan. After a first look, version 1 gets 10
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)), and S1.4, the test version ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)). S1.6, ten levels, is done ([#20](https://github.com/jpgquant/jpgGlitzdoku/pull/20)). S1.7, a harder start and no level arrows after Juan's first try ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)), is done; S1.5 is next.
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)), and S1.4, the test version ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)). S1.6, ten levels, is done ([#20](https://github.com/jpgquant/jpgGlitzdoku/pull/20)). S1.7, a harder start and no level arrows after Juan's first try ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)), is done. S1.8, a right gem crosses off what it rules out ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)), is done; S1.5 is under way.
 
 ## Priorities
 
@@ -28,6 +28,7 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)).
 - 2 Jan: a picture for each of the three rules, asked for by Juan on first look.
 - 2 Jan: ten levels, easy to hard, and the level reached is remembered (S1.6).
 - 2 Jan: harder levels, no level arrows, no double-tap zoom on the board (S1.7).
+- 2 Jan: a right gem crosses off what it rules out (S1.8).
 - S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers
@@ -49,4 +50,4 @@ None.
 
 ## Next action
 
-Put the ten levels on `/test`, then Juan tries the test version (S1.5).
+Juan tries the test version (S1.5).

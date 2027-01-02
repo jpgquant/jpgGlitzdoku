@@ -4,7 +4,7 @@ import { after, before, test } from "node:test";
 import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright";
 import { levels } from "../src/boards/levels.ts";
 import { parseBoard } from "../src/rules/board.ts";
-import { findSolutions } from "../src/rules/solver.ts";
+import { conflicts, findSolutions } from "../src/rules/solver.ts";
 import { de } from "../src/texts/de.ts";
 import { en } from "../src/texts/en.ts";
 import { serve } from "./serve.ts";
@@ -223,6 +223,15 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         rest: [...document.querySelectorAll("body *")].filter((e) => getComputedStyle(e).touchAction === "auto").length,
       }));
       assert.deepEqual(open, { actions: ["none"], left: [], rest: 0 });
+    }));
+
+  test(`${name}: a right gem crosses off the squares it rules out`, () =>
+    run(PHONE, async (page) => {
+      const gem = solution[0]!;
+      await place(page, gem, true);
+      const out = [...board.vaultOf.keys()].filter((square) => square !== gem && conflicts(board, gem, square));
+      assert.equal(await page.locator('.square[data-state="marked"]').count(), out.length);
+      assert.deepEqual(await states(page, out), out.map(() => "marked"));
     }));
 
   test(`${name}: a thick line separates two vaults, and only two vaults`, () =>
