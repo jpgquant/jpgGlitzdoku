@@ -49,8 +49,7 @@ worker.addEventListener("install", (event) => {
   })());
 });
 
-// A new version takes over only when the one open page says it has loaded, so no page gets files of two versions.
-// With more pages open, one could still be loading: the new version then waits until they are closed.
+// Only a lone, loaded page brings a new version in: one still loading would get files of two versions.
 worker.addEventListener("message", (event) => {
   event.waitUntil((async () => {
     const pages = await worker.clients.matchAll({ type: "window", includeUncontrolled: true });
