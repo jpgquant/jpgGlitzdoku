@@ -5,7 +5,7 @@ Use when a profile says `approver: reviewer` (D-065). The reviewer approves for 
 ## Who
 
 - One reviewer thread per product, in the product's own project, on a different model from the coder where the level allows it.
-- The project chat starts it on the profile's `reviewer` model (now Opus, D-069). It checks its own model first and before every approval. Wrong model: no answers, no approvals.
+- The project chat starts it on the profile's `reviewer` model (now Opus, D-069). It checks its own model first and before every approval. Wrong model, no approval.
 - It never writes the code it judges, or takes the coder's word as proof.
 - Codex and the planned ChatGPT reviews stay.
 
