@@ -30,6 +30,30 @@ test("a tap marks a square and a second tap clears it", () => {
 test("a drag marks every square it crosses and never clears one", () => {
   const game = after(tap(0), place(1), { type: "drag", squares: [0, 1, 2, 3] });
   assert.deepEqual(game.squares.slice(0, 4), ["marked", "gem", "marked", "marked"]);
+  // The bottom row touches no gem, so here only the drag can have marked it; dragging again clears nothing.
+  const row: Move = { type: "drag", squares: [12, 13, 14, 15] };
+  assert.deepEqual(after(tap(12), row, row).squares.slice(12), Array(4).fill("marked"));
+});
+
+test("a right gem crosses off its row, its column, its vault and every square touching it", () => {
+  // The gem on square 7 is in row 2, column 4 of the 4 x 4 board; its vault also holds square 2 and square 11.
+  const game = after(place(7));
+  const crossed = [...game.squares.keys()].filter((square) => game.squares[square] === "marked");
+  assert.deepEqual(crossed, [2, 3, 4, 5, 6, 10, 11, 15]);
+});
+
+test("crossing off leaves the player's marks, wrong squares and gems as they are", () => {
+  const game = after(place(3), tap(6), place(7));
+  assert.deepEqual([game.squares[3], game.squares[6], game.squares[7]], ["wrong", "marked", "gem"]);
+  assert.equal(after(place(1), place(7)).squares[1], "gem");
+});
+
+test("a wrong gem crosses off no other square", () => {
+  assert.equal(after(place(0)).squares.filter((square) => square !== "empty").length, 1);
+});
+
+test("a crossed-off square can be cleared by a tap, like any mark", () => {
+  assert.equal(after(place(7), tap(3)).squares[3], "empty");
 });
 
 test("a right gem is placed and costs nothing", () => {
