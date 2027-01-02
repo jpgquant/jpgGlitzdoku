@@ -47,7 +47,7 @@ jobs:
     timeout-minutes: 3
     env:
       # Classic `project` + `repo`: GitHub needs both to add private items to a personal project (board.md#tokens).
-      # Reads go through the built-in token, so this one is used only for the board's own calls.
+      # Reads of this repo go through the built-in token; this one is for the board's calls and the public page (D-070).
       GH_TOKEN: ${{ secrets.FACTORY_BOARD_TOKEN }}
       READ_TOKEN: ${{ github.token }}
       OWNER: jpgquant
@@ -148,3 +148,13 @@ jobs:
               -f query="$M_SET" > /dev/null
             echo "Moved $content to $STAGE"
           done
+      # The website's board page must never stop a card from moving, so a failure here only leaves it as it was (D-070).
+      # Always the newest script, so a privacy fix works everywhere at once; Juan approves every change to it.
+      - name: Update the public board page
+        if: github.event.repository.private && (steps.stage.outputs.stage != '' || github.event.label.name == 'private')
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$OWNER/JPGAIFactory/contents/tools/board_page.py" > board_page.py
+          python3 -I board_page.py
