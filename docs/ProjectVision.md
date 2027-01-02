@@ -2,7 +2,7 @@
 
 One page, plain words. Juan approved it on 1 Jan 2027. Change it only with his approval, and date each change.
 
-Changed 2 Jan 2027 (Juan): 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)); harder start, no way back, crossing off ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)).
+Changed 2 Jan 2027 (Juan): 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)); harder start, no way back ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)); crossing off ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)).
 
 ## Problem
 

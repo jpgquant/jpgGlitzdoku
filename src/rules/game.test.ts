@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseBoard } from "./board.ts";
-import { NO_SOLUTION, ONE_SOLUTION, TWO_SOLUTIONS } from "./boards.fixtures.ts";
+import { FIRST_BOARD, NO_SOLUTION, ONE_SOLUTION, TWO_SOLUTIONS } from "./boards.fixtures.ts";
 import { newGame, play, vaultsWithGem, type Game, type Move } from "./game.ts";
 
 const board = parseBoard(ONE_SOLUTION);
@@ -36,10 +36,16 @@ test("a drag marks every square it crosses and never clears one", () => {
 });
 
 test("a right gem crosses off its row, its column, its vault and every square touching it", () => {
-  // The gem on square 7 is in row 2, column 4 of the 4 x 4 board; its vault also holds square 2 and square 11.
-  const game = after(place(7));
-  const crossed = [...game.squares.keys()].filter((square) => game.squares[square] === "marked");
-  assert.deepEqual(crossed, [2, 3, 4, 5, 6, 10, 11, 15]);
+  // The gem on square 5 (row 1, column 6) has vault squares such as 10, 12 and 13 that no other rule reaches.
+  const game = play(newGame(parseBoard(FIRST_BOARD)), place(5));
+  const letters = FIRST_BOARD.vaults.join("");
+  const row = [0, 1, 2, 3, 4, 6, 7, 8, 9];
+  const column = [15, 25, 35, 45, 55, 65, 75, 85, 95];
+  const touching = [4, 6, 14, 15, 16];
+  const vault = [...[...letters].keys()].filter((square) => square !== 5 && letters[square] === letters[5]);
+  assert.ok([10, 12, 13].every((square) => vault.includes(square)));
+  const expected = [...new Set([...row, ...column, ...touching, ...vault])].sort((a, b) => a - b);
+  assert.deepEqual([...game.squares.keys()].filter((square) => game.squares[square] === "marked"), expected);
 });
 
 test("crossing off leaves the player's marks, wrong squares and gems as they are", () => {
