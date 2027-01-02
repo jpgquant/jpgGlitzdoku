@@ -2,6 +2,8 @@
 
 Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: not ready to release. Sorted by Claude on 3 January 2027 (Auckland). "Fix PR" is the pull request `S2.2: fixes from the ChatGPT review`, opened after this one merges.
 
+**Nothing marked "Fix" is merged yet.** This pull request changes only `reviews/`, so the code on `main` still has every fault, and the release stays blocked until the fixes merge. The checks named for fixes #2, #3, #9, #10 and #12 ran on a local branch (`npm test`: 196 pass, 0 fail; `npm run browser-check`: 82 pass, 0 fail). The fix pull request has to show them again.
+
 ## Summary
 
 | Decision | Count | What |
@@ -10,7 +12,7 @@ Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: 
 | Owner decides | 3 | Safari tab can lose the level (#5, decided); the "replay" success line (#6, decided); no keyboard or screen reader play (#15, open) |
 | Record | the rest | Known limits and steps for the release |
 
-Both high risks: the offline one (#1, #2) is fixed or tested. Lost progress is fixed for two tabs (#3); what Safari deletes cannot be fixed here (#5). Corrected after the reviewer's check of commit `962b13f`.
+Both high risks are still open until the fix pull request merges. The offline one (#1, #2) has a fix and tests ready. Lost progress has a fix ready for two tabs (#3); what Safari deletes cannot be fixed here (#5). Corrected after the reviewer's check of commit `962b13f`.
 
 ## Findings
 
