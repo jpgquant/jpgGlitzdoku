@@ -74,13 +74,7 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
   const bar = element("div", "bar", root);
   const hearts = element("div", "hearts", bar);
   hearts.setAttribute("role", "img");
-  const stepper = element("div", "stepper", bar);
-  const previous = element("button", "step previous", stepper);
-  const label = element("div", "level", stepper);
-  const following = element("button", "step following", stepper);
-  previous.type = following.type = "button";
-  previous.textContent = "‹";
-  following.textContent = "›";
+  const label = element("div", "level", bar);
   const levelName = element("strong", "level-name", label);
   const levelTotal = element("span", "level-total", label);
   const switcher = element("button", "language", bar);
@@ -172,10 +166,6 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     hearts.setAttribute("aria-label", fill(texts.hearts, { count: game.hearts }));
     levelName.textContent = fill(texts.level, { level });
     levelTotal.textContent = fill(texts.levelOf, { total: levels.length });
-    previous.setAttribute("aria-label", texts.previousLevel);
-    following.setAttribute("aria-label", texts.nextLevel);
-    previous.disabled = level === 1;
-    following.disabled = level === reached;
     grid.setAttribute("aria-label", texts.board);
     squares.forEach((square, index) => {
       const state = game.squares[index]!;
@@ -200,7 +190,7 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     const last = level === levels.length;
     resultText.textContent =
       game.status === "lost" ? texts.lostText : last ? fill(texts.doneText, { total: levels.length }) : texts.wonText;
-    again.textContent = game.status === "lost" ? texts.restart : last ? texts.replay : texts.next;
+    again.textContent = game.status === "lost" ? texts.restart : last ? texts.fromStart : texts.next;
   }
 
   function make(move: Move | null): void {
@@ -246,6 +236,10 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
       input.cancel();
     });
   }
+  // Safari zooms on a double tap in spite of touch-action; only cancelling the touch stops it. Pointer events still come.
+  for (const type of ["touchstart", "touchend"] as const) {
+    grid.addEventListener(type, (event) => event.preventDefault(), { passive: false });
+  }
   grid.addEventListener("contextmenu", (event) => event.preventDefault());
   switcher.addEventListener("click", () => {
     language = language === "en" ? "de" : "en";
@@ -256,8 +250,11 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     start(to);
     render();
   }
-  previous.addEventListener("click", () => go(level - 1));
-  following.addEventListener("click", () => go(level + 1));
-  again.addEventListener("click", () => go(game.status === "won" && level < levels.length ? level + 1 : level));
+  again.addEventListener("click", () => {
+    if (game.status !== "won") return go(level);
+    // After the last level the run starts over, and only then does the stored level go back.
+    if (level === levels.length) saveLevel(store, progressKey, (reached = 1));
+    go(level === levels.length ? 1 : level + 1);
+  });
   go(level);
 }

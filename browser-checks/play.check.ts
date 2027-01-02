@@ -13,7 +13,7 @@ import { serve } from "./serve.ts";
 const board = parseBoard(levels.at(-1)!);
 const solution = findSolutions(board)[0]!;
 const solutionOf = (level: number) => findSolutions(parseBoard(levels[level - 1]!))[0]!;
-const LEVEL_KEY = "glitzdoku:/test/:level";
+const LEVEL_KEY = "glitzdoku:/test/:level:2";
 const wrong = [...board.vaultOf.keys()].filter((square) => !solution.includes(square));
 const SHOTS = process.env.SHOTS;
 const PHONE = devices["iPhone 15"];
@@ -136,56 +136,93 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       }));
   }
 
-  test(`${name}: a win leads to the next level, which is kept after a reload`, () =>
+  test(`${name}: a win leads to the next level, which is kept after a reload, and there is no way back`, () =>
     run(PHONE, async (page) => {
       const squares = () => page.locator(".square").count();
       const title = () => page.locator(".level-name").textContent();
-      const back = page.locator(".previous");
-      const forward = page.locator(".following");
+      const sizeOf = (level: number) => levels[level - 1]!.vaults.length;
       assert.equal(await title(), "Level 1");
-      assert.equal(await squares(), 25);
-      assert.deepEqual([await back.isDisabled(), await forward.isDisabled()], [true, true]);
+      assert.equal(await squares(), sizeOf(1) ** 2);
+      // The language switch is the only button on the screen while a board is being played.
+      assert.equal(await page.locator("button:visible").count(), 1);
       for (const gem of solutionOf(1)) await place(page, gem, true);
       await page.locator(".again").waitFor({ state: "visible" });
       assert.equal(await page.locator(".again").textContent(), en.next);
       await page.locator(".again").tap();
       assert.equal(await title(), "Level 2");
-      assert.equal(await squares(), 36);
-      assert.equal(await page.locator(".vault-map").count(), 6);
+      assert.equal(await page.locator(".vault-map").count(), sizeOf(2));
       await page.reload({ waitUntil: "networkidle" });
       assert.equal(await title(), "Level 2");
-      await back.tap();
-      assert.equal(await title(), "Level 1");
-      assert.equal(await forward.isDisabled(), false);
-      await forward.tap();
-      assert.equal(await title(), "Level 2");
-      assert.equal(await forward.isDisabled(), true);
-      // The gestures must follow the board's new size: square 7 is row 2, column 2 of a 6 x 6 board.
-      await tap(page, 7, true);
-      assert.equal(await state(page, 7), "marked");
+      // The gestures must follow the board's size: the square below the first one.
+      await tap(page, sizeOf(2), true);
+      assert.equal(await state(page, sizeOf(2)), "marked");
     }, null));
 
-  test(`${name}: after the last level the game says that all are solved`, () =>
+  // The last level before the board grows, so that the gestures have a new size to follow without a reload.
+  const grows = levels.findIndex((data, i) => i > 0 && data.vaults.length > levels[i - 1]!.vaults.length);
+  test(`${name}: taps land on the right square when the next level has a bigger board`, () =>
+    run(PHONE, async (page) => {
+      for (const gem of solutionOf(grows)) await place(page, gem, true);
+      await page.locator(".again").waitFor({ state: "visible" });
+      await page.locator(".again").tap();
+      const size = levels[grows]!.vaults.length;
+      assert.ok(size > levels[grows - 1]!.vaults.length);
+      assert.equal(await page.locator(".square").count(), size ** 2);
+      // The second square of the second row: a column count left over from the smaller board would miss it.
+      await tap(page, size + 1, true);
+      assert.equal(await state(page, size + 1), "marked");
+      const corner = size * size - 1;
+      await tap(page, corner, true);
+      assert.equal(await state(page, corner), "marked");
+      assert.equal(await page.locator('.square[data-state="marked"]').count(), 2);
+    }, String(grows)));
+
+  test(`${name}: after the last level the game says that all are solved and offers level 1 again`, () =>
     run(PHONE, async (page) => {
       for (const gem of solution) await place(page, gem, true);
       await page.locator(".again").waitFor({ state: "visible" });
       assert.equal(await page.locator(".result-text").textContent(), en.doneText.replace("{total}", "10"));
-      assert.equal(await page.locator(".again").textContent(), en.replay);
+      assert.equal(await page.locator(".again").textContent(), en.fromStart);
+      // Closing the game on this box keeps level 10; only the button starts over.
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await page.locator(".level-name").textContent(), "Level 10");
+      for (const gem of solution) await place(page, gem, true);
+      await page.locator(".again").waitFor({ state: "visible" });
+      await page.locator(".again").tap();
+      assert.equal(await page.locator(".level-name").textContent(), "Level 1");
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await page.locator(".level-name").textContent(), "Level 1");
     }));
 
-  test(`${name}: a stored level that makes no sense starts at level 1`, () =>
+  test(`${name}: a stored level that makes no sense, or from the first set of boards, starts at level 1`, () =>
     run(PHONE, async (page) => {
       assert.equal(await page.locator(".level-name").textContent(), "Level 1");
-      assert.equal(await page.locator(".square").count(), 25);
+      await page.evaluate(() => {
+        localStorage.removeItem("glitzdoku:/test/:level:2");
+        localStorage.setItem("glitzdoku:/test/:level", "7");
+      });
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await page.locator(".level-name").textContent(), "Level 1");
     }, "99"));
 
-  test(`${name}: on a small phone the rules stay on the first screen, at level 1 and level 10, in German`, () =>
-    run({ ...PHONE, viewport: { width: 375, height: 553 }, locale: "de-DE" }, async (page) => {
-      const bottom = () => page.locator(".rules").evaluate((rules) => rules.getBoundingClientRect().bottom);
-      assert.ok((await bottom()) <= 553, `level 10: the rules end at ${await bottom()}`);
-      for (let level = 10; level > 1; level--) await page.locator(".previous").tap();
-      assert.equal(await page.locator(".square").count(), 25);
-      assert.ok((await bottom()) <= 553, `level 1: the rules end at ${await bottom()}`);
+  test(`${name}: on a small phone the rules stay on the first screen, at level 1 and level 10, in German`, async () => {
+    for (const level of [1, levels.length]) {
+      await run({ ...PHONE, viewport: { width: 375, height: 553 }, locale: "de-DE" }, async (page) => {
+        const bottom = await page.locator(".rules").evaluate((rules) => rules.getBoundingClientRect().bottom);
+        assert.ok(bottom <= 553, `level ${level}: the rules end at ${bottom}`);
+      }, String(level));
+    }
+  });
+
+  // No engine here zooms as an iPhone does, so this checks the two things that stop it, not the zoom itself.
+  test(`${name}: a double tap on the board is closed to the browser's zoom`, () =>
+    run(PHONE, async (page) => {
+      const open = await page.locator(".square").first().evaluate((square) => ({
+        actions: [...new Set([...document.querySelectorAll(".board, .board *")].map((e) => getComputedStyle(e).touchAction))],
+        left: ["touchstart", "touchend"].filter((type) => square.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))),
+        rest: [...document.querySelectorAll("body *")].filter((e) => getComputedStyle(e).touchAction === "auto").length,
+      }));
+      assert.deepEqual(open, { actions: ["none"], left: [], rest: 0 });
     }));
 
   test(`${name}: a thick line separates two vaults, and only two vaults`, () =>

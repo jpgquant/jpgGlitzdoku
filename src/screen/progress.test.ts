@@ -26,6 +26,11 @@ test("blocked storage starts at level 1 and does not throw", () => {
   saveLevel(blocked, "k", 2);
 });
 
+test("progress through the first set of boards does not skip anyone ahead in the new one", () => {
+  const store = memory({ "glitzdoku:/test/:level": "7" });
+  assert.equal(loadLevel(store, levelKey("/test/"), 10), 1);
+});
+
 test("the test version and the released game keep their own level", () => {
   assert.notEqual(levelKey("/test/"), levelKey("/"));
 });

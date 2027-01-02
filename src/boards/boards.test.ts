@@ -39,12 +39,17 @@ test("each level is harder than the one before: size and kind of step never drop
   }
 });
 
-test("levels run from 5 x 5 to 10 x 10", () => {
-  assert.deepEqual([boards[0]!.board.size, boards.at(-1)!.board.size], [5, 10]);
+test("levels run from 7 x 7 to 10 x 10", () => {
+  assert.deepEqual([boards[0]!.board.size, boards.at(-1)!.board.size], [7, 10]);
 });
 
-test("levels 1 to 3 start with a vault of one square and need only the easiest step", () => {
-  for (const rating of ratings.slice(0, 3)) assert.deepEqual([rating.smallestVault, rating.hardest], [1, 1]);
+test("level 1 starts with a free first gem, a vault of one square", () => {
+  assert.equal(ratings[0]!.smallestVault, 1);
+});
+
+test("each level scores at least what Juan's request for a harder start set", () => {
+  [10, 13, 16, 17, 20, 23, 35, 51, 60, 70].forEach((points, index) =>
+    assert.ok(ratings[index]!.points >= points, `level ${index + 1}: ${ratings[index]!.points}`));
 });
 
 test("levels 1 to 6 are easier than the first board, which a person found too hard to start on", () => {
@@ -52,6 +57,6 @@ test("levels 1 to 6 are easier than the first board, which a person found too ha
   for (const rating of ratings.slice(0, 6)) assert.ok(rating.points < firstBoard.points, String(rating.points));
 });
 
-test("levels 6 to 10 give no gem away with a vault of one square", () => {
-  for (const rating of ratings.slice(5)) assert.ok(rating.smallestVault > 1);
+test("levels 4 to 10 give no gem away with a vault of one square", () => {
+  for (const rating of ratings.slice(3)) assert.ok(rating.smallestVault > 1);
 });
