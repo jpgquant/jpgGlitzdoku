@@ -2,7 +2,7 @@
 
 Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: not ready to release. Sorted by Claude on 3 January 2027 (Auckland). "Fix PR" is PR #40.
 
-**Update, 3 January: every fix is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. The re-check has not run yet.
+**Update, 3 January: every fix is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. Re-check 1 is answered at the end of this file.
 
 ## Summary
 
@@ -51,3 +51,28 @@ Measured over 400 solving orders that were not used for sorting. Of the 99 steps
 ## Lesson
 
 Two findings were missed by builder and reviewer alike and are worth a factory check: #7 (a computed measure was accepted without asking whether it changes with an arbitrary choice inside it) and #9 (a proof whose test shares its code with what it checks). Both go to the factory through the project chat.
+
+## Re-check 1 (3 January)
+
+Answers `recheck-1.md`, on commit `ade074e`. Its verdict: met with fixes. Release steps can start; the game should not go public before the checks in [#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39). Agreed. #2, #7, #9, #10, #11 and #12 came back fixed.
+
+**Nothing marked "Fix" below is merged yet.** The fixes are in the pull request after this one, with their checks.
+
+| Point | Decision | What was checked | Tier |
+|---|---|---|---|
+| #3 partly fixed: a tab that is behind still writes, and can undo a save made between its read and its write | **Fix**: it writes only when it is further than what is stored | Confirmed in `progress.ts`. The new test fails on the old line. Two tabs winning at the very same moment could still cross; one person cannot do that | green |
+| #4 should not be low without a test | **Agreed, and fix.** Back to their level, High | Reproduced in Safari's engine with a start made 5 seconds slow: an empty board on the first start after an update, whole again on the next. Not seen in Chromium. Not tried on a real iPhone | green |
+| #1 a failed offline copy is silent | Record; the README will say offline play needs one visit that finished loading | Confirmed in `install.ts`. No new feature | none |
+| #5 also say that full storage or clearing removes data, installed app too | **Fix** the README | Agreed as general browser behaviour; not tested | none |
+| #2 a failed save of the offline copy can leave part of it behind | Record | A version that failed never takes over; the next try writes over it, and the next good version deletes it | none |
+| #7 the saved level is a number, not a board; one extra sample had a fall of 3.06% | Record for S2.3: after release, the order of the levels stays | Test version only so far | none |
+| #9, #12 one test covers one solving order; the privacy check is Chromium only | Record | Their 90,000 sampled runs found no wrong step | none |
+| #11 longer rules need a small scroll | Record for S2.3: look at it on the phone | | none |
+| Their release list | Record for S2.3: add it to [#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39) | | none |
+| `STATUS.md` promises a new version on the second start | **Fix** the line: usually, not always | They saw it take one more reload on the test address | none |
+
+The fix for #4 has two parts, and its browser check fails without either. A new version now waits until a fully loaded page tells it to take over. The offline copy also tells the browser not to keep its own copy of a file. Without that second part, a first try left Safari's engine with one old file and an empty board on later starts.
+
+Because the fix changes the offline code, ChatGPT re-checks it (round 2, of at most 3).
+
+Lesson: a High finding was lowered by reading the code, without trying it. The reviewer of our own work accepted that. A factory check could be: a High finding is not lowered without a reproduction. It goes to the factory through the project chat.
