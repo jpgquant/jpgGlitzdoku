@@ -4,15 +4,15 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan started the build on 2 Jan. S1.1 (rules, board and one-solution proof) is being built.
+On track: Juan started the build on 2 Jan. The rules and the first board are done; the screen is next.
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)), step S1.1 ([#9](https://github.com/jpgquant/jpgGlitzdoku/issues/9)).
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)); S1.2 is next.
 
 ## Priorities
 
-- Finish S1.1. The screen (S1.2) comes next, in its own thread.
+- S1.2, the screen, in its own thread.
 
 ## Milestones
 
@@ -21,6 +21,7 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)),
 - 1 Jan: HTTPS on; [the address](https://glitzdoku.jpgaifactory.com) opens the holding page.
 - 2 Jan: first project with a reviewer that approves for Juan (factory decision D-065).
 - 2 Jan: S1 issue opened; the 7 days started.
+- 2 Jan: rules, first board and one-solution proof (S1.1).
 - S1 test version for Juan: 5 Jan (day 4).
 - S2 release: 9 Jan at the latest.
 
@@ -32,6 +33,7 @@ None.
 
 - The cloud is not an iPhone: Home Screen install and offline play are proven only when Juan tries the test version.
 - An installed app can keep showing an old version, so updating the stored copy needs its own test.
+- Only a one-off script showed that the board can be solved without guessing; how hard it feels is known when Juan plays it.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. If Juan mistaps, the squares or the board size change in S2.1.
 - Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviews the game before the release.
 
@@ -41,4 +43,4 @@ None.
 
 ## Next action
 
-The builder finishes S1.1.
+The builder starts S1.2, the screen.

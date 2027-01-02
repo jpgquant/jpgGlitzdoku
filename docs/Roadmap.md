@@ -1,6 +1,6 @@
 # Glitzdoku roadmap
 
-The whole plan on one page. Approved by Juan on 1 Jan 2027. Updated 1 Jan 2027; update it whenever a stage moves.
+The whole plan on one page. Approved by Juan on 1 Jan 2027. Updated 2 Jan 2027; update it whenever a stage moves.
 
 ## The goal in two lines
 
@@ -14,9 +14,9 @@ Steps `S1.1`, one level only; numbers fixed once started. Status: ✅ done · �
 
 ```mermaid
 flowchart LR
-    S0("<b>Setup</b><br/>🔵 now · before day 1") --> S1("<b>S1 One playable board</b><br/>⏭️ next · days 1 to 4") --> S2("<b>S2 Release</b><br/>⏳ later · days 5 to 7<br/>ChatGPT review") --> S3("<b>S3 Grow or finish</b><br/>⏳ later · 14 days after release")
-    class S0 core
-    class S1,S2,S3 planned
+    S0("<b>Setup</b><br/>✅ done · before day 1") --> S1("<b>S1 One playable board</b><br/>🔵 now · days 1 to 4") --> S2("<b>S2 Release</b><br/>⏳ later · days 5 to 7<br/>ChatGPT review") --> S3("<b>S3 Grow or finish</b><br/>⏳ later · 14 days after release")
+    class S0,S1 core
+    class S2,S3 planned
     classDef core fill:#E8EDFC,stroke:#2F5BD8,stroke-width:2px,color:#1F2328
     classDef planned fill:#FBF3EC,stroke:#D9822B,stroke-width:2px,stroke-dasharray:6 4,color:#1F2328
 ```
@@ -25,7 +25,7 @@ flowchart LR
 
 | Stage | Name | Status | Days | Tier | Issue |
 |---|---|---|---|---|---|
-| S1 | One playable board | ⏭️ next | 1 to 4 | green; start and going online red | not opened: opening it starts the clock |
+| S1 | One playable board | 🔵 now | 1 to 4 | green; start and going online red | [#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8), opened 2 Jan 2027 |
 | S2 | Release | ⏳ later | 5 to 7 | red (release) | none yet |
 | S3 | Grow or finish | ⏳ later | 14 days after release | Juan's decision | none yet |
 
@@ -35,14 +35,14 @@ flowchart LR
 
 ## Stage by stage
 
-### S1 One playable board ⏭️
+### S1 One playable board 🔵
 
 Done when: Juan has tried a test version on his iPhone and Mac and accepts it on a card.
 
 | Step | What | Status | Who |
 |---|---|---|---|
-| S1.1 | The rules, the board and the proof that it has one solution, all tested without a screen | ⏳ | Claude |
-| S1.2 | The screen: coloured vaults, marking, placing gems, hearts, win and lose, all in both languages | ⏳ | Claude |
+| S1.1 | The rules, the board and the proof that it has one solution, all tested without a screen | ✅ verified ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)) | Claude |
+| S1.2 | The screen: coloured vaults, marking, placing gems, hearts, win and lose, all in both languages | ⏭️ | Claude |
 | S1.3 | Home Screen install and offline play | ⏳ | Claude |
 | S1.4 | Put a test version online at `/test` | ⏳ | Claude, covered by Juan's go |
 | S1.5 | Try it on both devices and accept S1 | ⏳ | Juan, about 10 minutes |
