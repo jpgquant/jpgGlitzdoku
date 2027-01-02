@@ -23,9 +23,9 @@ export function loadLevel(store: Store, key: string, count: number): number {
   return 1;
 }
 
-// Another open tab may have got further, so winning a level never lowers what is stored.
+// Another open tab may have got further, so winning a level writes only when it is further than what is stored.
 export function saveReached(store: Store, key: string, level: number, count: number): void {
-  saveLevel(store, key, Math.max(level, loadLevel(store, key, count)));
+  if (level > loadLevel(store, key, count)) saveLevel(store, key, level);
 }
 
 export function saveLevel(store: Store, key: string, level: number): void {

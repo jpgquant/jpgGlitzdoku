@@ -10,8 +10,10 @@ interface Fetching extends Event { request: Request; respondWith(response: Promi
 const worker = globalThis as unknown as {
   registration: { scope: string };
   skipWaiting(): Promise<void>;
+  clients: { matchAll(options: { type: "window"; includeUncontrolled: true }): Promise<{ url: string }[]> };
   addEventListener(type: "install" | "activate", listener: (event: Lifecycle) => void): void;
   addEventListener(type: "fetch", listener: (event: Fetching) => void): void;
+  addEventListener(type: "message", listener: (event: Lifecycle) => void): void;
 };
 
 const scope = new URL(worker.registration.scope);
@@ -19,6 +21,14 @@ const scope = new URL(worker.registration.scope);
 const PREFIX = `glitzdoku:${scope.pathname}:`;
 const CACHE = PREFIX + VERSION;
 const urls = FILES.map(([file]) => new URL(file, scope).href);
+
+// A file's address without what follows "?" or "#", as it is listed.
+const plain = (address: string) => {
+  const url = new URL(address);
+  url.search = "";
+  url.hash = "";
+  return url.href;
+};
 
 const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
@@ -36,7 +46,14 @@ worker.addEventListener("install", (event) => {
       return [url, response] as const;
     }));
     await Promise.all(files.map(([url, response]) => cache.put(url, response)));
-    await worker.skipWaiting();
+  })());
+});
+
+// Only a lone, loaded page brings a new version in: one still loading would get files of two versions.
+worker.addEventListener("message", (event) => {
+  event.waitUntil((async () => {
+    const pages = await worker.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (pages.filter((page) => urls.includes(plain(page.url))).length === 1) await worker.skipWaiting();
   })());
 });
 
@@ -49,12 +66,14 @@ worker.addEventListener("activate", (event) => {
 
 // Only this version's own files are answered. The released game's folder holds /test/, which must pass through.
 worker.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  url.search = "";
-  url.hash = "";
+  const url = new URL(plain(event.request.url));
   if (event.request.method !== "GET" || !urls.includes(url.href)) return;
   event.respondWith((async () => {
     const kept = await (await caches.open(CACHE)).match(url.href);
-    return kept ?? fetch(event.request);
+    if (!kept) return fetch(event.request);
+    // "no-store": Safari's engine would otherwise hand a file of this version to the next one without asking.
+    const headers = new Headers(kept.headers);
+    headers.set("cache-control", "no-store");
+    return new Response(kept.body, { status: kept.status, headers });
   })());
 });
