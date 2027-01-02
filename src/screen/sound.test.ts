@@ -18,11 +18,18 @@ test("a right gem, a wrong gem, the last gem and the last heart each have their 
   assert.equal(heard(wrong.slice(0, 2).reduce(place, start), wrong[2]!), "lost");
 });
 
-test("marking, unmarking, dragging and a double tap on a gem or a wrong square are silent", () => {
-  const marked = play(start, { type: "tap", square: wrong[0]! });
-  assert.equal(soundFor(start, marked), null);
-  assert.equal(soundFor(marked, play(marked, { type: "tap", square: wrong[0]! })), null);
-  assert.equal(soundFor(start, play(start, { type: "drag", squares: [0, 1] })), null);
+test("each new X sounds, by tap or by drag", () => {
+  const marked = play(start, { type: "tap", square: 0 });
+  assert.equal(soundFor(start, marked), "mark");
+  const dragged = play(marked, { type: "drag", squares: [0, 1] });
+  assert.equal(soundFor(marked, dragged), "mark");
+  assert.equal(soundFor(dragged, play(dragged, { type: "drag", squares: [0, 1, 2] })), "mark");
+});
+
+test("taking an X away, dragging over X's and a double tap on a gem or a wrong square are silent", () => {
+  const marked = play(start, { type: "drag", squares: [0, 1] });
+  assert.equal(soundFor(marked, play(marked, { type: "tap", square: 0 })), null);
+  assert.equal(soundFor(marked, play(marked, { type: "drag", squares: [0, 1] })), null);
   for (const square of [gems[0]!, wrong[0]!]) {
     const placed = place(start, square);
     assert.equal(soundFor(placed, play(placed, { type: "tap", square })), null);
@@ -106,8 +113,8 @@ test("a running sound system gets the notes of the sound asked for", () => {
   const out = speaker(sound.open, true, sound.now);
   out.unlock();
   sound.opened[0]!.wake();
-  for (const name of ["gem", "wrong", "won", "lost"] as const) out.play(name);
-  assert.deepEqual(sound.notes, hz("gem", "wrong", "won", "lost"));
+  for (const name of ["mark", "gem", "wrong", "won", "lost"] as const) out.play(name);
+  assert.deepEqual(sound.notes, hz("mark", "gem", "wrong", "won", "lost"));
   out.unlock();
   assert.equal(sound.opened.length, 1);
 });

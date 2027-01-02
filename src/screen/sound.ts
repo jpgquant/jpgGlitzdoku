@@ -2,7 +2,7 @@ import type { Game } from "../rules/game.ts";
 import { folderOf } from "./folder.ts";
 import type { Store } from "./language.ts";
 
-export type Sound = "gem" | "wrong" | "won" | "lost";
+export type Sound = "mark" | "gem" | "wrong" | "won" | "lost";
 export type Note = { hz: number; at: number; length: number; loudness: number; wave: OscillatorType };
 
 // Made for this game. Times are in seconds.
@@ -10,6 +10,8 @@ const note = (hz: number, at: number, length: number, wave: OscillatorType = "tr
   ({ hz, at, length, loudness, wave });
 
 export const SOUNDS: Record<Sound, readonly Note[]> = {
+  // Short and quiet: a drag plays it once for every square it crosses off.
+  mark: [note(1500, 0, 0.04, "triangle", 0.06)],
   gem: [note(660, 0, 0.09), note(990, 0.08, 0.14)],
   wrong: [note(140, 0, 0.25, "sawtooth", 0.08)],
   won: [note(523, 0, 0.14), note(659, 0.1, 0.14), note(784, 0.2, 0.14), note(1047, 0.3, 0.35)],
@@ -23,8 +25,12 @@ const FADE_IN = 0.015;
 export function soundFor(before: Game, after: Game): Sound | null {
   if (before.status === "playing" && after.status !== "playing") return after.status;
   if (after.hearts < before.hearts) return "wrong";
-  const gems = (game: Game) => game.squares.filter((square) => square === "gem").length;
-  return gems(after) > gems(before) ? "gem" : null;
+  const more = (state: Game["squares"][number]) => {
+    const count = (game: Game) => game.squares.filter((square) => square === state).length;
+    return count(after) > count(before);
+  };
+  if (more("gem")) return "gem";
+  return more("marked") ? "mark" : null;
 }
 
 export function soundKey(path: string): string {
