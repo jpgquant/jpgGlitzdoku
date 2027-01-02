@@ -35,17 +35,17 @@ test("a drag marks every square it crosses and never clears one", () => {
   assert.deepEqual(after(tap(12), row, row).squares.slice(12), Array(4).fill("marked"));
 });
 
-test("a right gem crosses off its row, its column, its vault and every square touching it", () => {
-  // The gem on square 5 (row 1, column 6) has vault squares such as 10, 12 and 13 that no other rule reaches.
+test("a right gem crosses off its row, its column and every square touching it, but not the rest of its vault", () => {
+  // The gem on square 5 (row 1, column 6) has vault squares such as 10, 12 and 13 that the player must cross off.
   const game = play(newGame(parseBoard(FIRST_BOARD)), place(5));
   const letters = FIRST_BOARD.vaults.join("");
   const row = [0, 1, 2, 3, 4, 6, 7, 8, 9];
   const column = [15, 25, 35, 45, 55, 65, 75, 85, 95];
   const touching = [4, 6, 14, 15, 16];
   const vault = [...[...letters].keys()].filter((square) => square !== 5 && letters[square] === letters[5]);
-  assert.ok([10, 12, 13].every((square) => vault.includes(square)));
-  const expected = [...new Set([...row, ...column, ...touching, ...vault])].sort((a, b) => a - b);
+  const expected = [...new Set([...row, ...column, ...touching])].sort((a, b) => a - b);
   assert.deepEqual([...game.squares.keys()].filter((square) => game.squares[square] === "marked"), expected);
+  assert.ok([10, 12, 13].every((square) => vault.includes(square) && game.squares[square] === "empty"));
 });
 
 test("crossing off leaves the player's marks, wrong squares and gems as they are", () => {

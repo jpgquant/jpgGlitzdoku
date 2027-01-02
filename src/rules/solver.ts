@@ -2,9 +2,13 @@ import type { Board } from "./board.ts";
 
 // The placing rules for two gems: never in one row, column or vault, and never touching, not even at a corner.
 export function conflicts(board: Board, a: number, b: number): boolean {
-  const rows = Math.abs(Math.floor(a / board.size) - Math.floor(b / board.size));
-  const columns = Math.abs((a % board.size) - (b % board.size));
-  return rows === 0 || columns === 0 || board.vaultOf[a] === board.vaultOf[b] || (rows === 1 && columns === 1);
+  return board.vaultOf[a] === board.vaultOf[b] || inLineOrTouching(board.size, a, b);
+}
+
+export function inLineOrTouching(size: number, a: number, b: number): boolean {
+  const rows = Math.abs(Math.floor(a / size) - Math.floor(b / size));
+  const columns = Math.abs((a % size) - (b % size));
+  return rows === 0 || columns === 0 || (rows === 1 && columns === 1);
 }
 
 // A board has as many vaults as rows, so every solution has one gem in each row and the search can go row by row.

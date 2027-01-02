@@ -47,7 +47,7 @@ Done when: Juan has tried a test version on his iPhone and Mac and accepts it on
 | S1.4 | Put a test version online at `/test` | ✅ verified ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)) | Claude, covered by Juan's go |
 | S1.6 | Ten levels, easy to hard, and the level reached is remembered ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)). Runs before S1.5 | ✅ verified ([#20](https://github.com/jpgquant/jpgGlitzdoku/pull/20)) | Claude |
 | S1.7 | Harder start and no level arrows, after Juan's first try ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)). Runs before S1.5 ends | ✅ verified (Juan's try) | Claude |
-| S1.8 | A right gem crosses off what it rules out, asked for by Juan ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)). Runs before S1.5 ends | ✅ unverified until Juan's try | Claude |
+| S1.8 | A right gem crosses off its row, column and touching squares, as Juan asked ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)). Runs before S1.5 ends | ✅ unverified until Juan's try | Claude |
 | S1.5 | Try it on both devices and accept S1 | ⏭️ | Juan, about 10 minutes |
 
 ### S2 Release ⏳
