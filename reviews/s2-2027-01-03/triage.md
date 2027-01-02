@@ -65,14 +65,32 @@ Answers `recheck-1.md`, on commit `ade074e`. Its verdict: met with fixes. Releas
 | #1 a failed offline copy is silent | Record; the README will say offline play needs one visit that finished loading | Confirmed in `install.ts`. No new feature | none |
 | #5 also say that full storage or clearing removes data, installed app too | **Fix** the README | Agreed as general browser behaviour; not tested | none |
 | #2 a failed save of the offline copy can leave part of it behind | Record | A version that failed never takes over; the next try writes over it, and the next good version deletes it | none |
-| #7 the saved level is a number, not a board; one extra sample had a fall of 3.06% | Record for S2.3: after release, the order of the levels stays | Test version only so far | none |
-| #9, #12 one test covers one solving order; the privacy check is Chromium only | Record | Their 90,000 sampled runs found no wrong step | none |
+| #7 the saved level is a number, not a board; one extra sample of theirs (unconfirmed) had a fall of 3.06% | Record for S2.3: after release, the order of the levels stays | Test version only so far | none |
+| #9, #12 one test covers one solving order; the privacy check is Chromium only | Record | #9 rests on our own second solver in `npm test`. Their 90,000 sampled runs are unconfirmed | none |
 | #11 longer rules need a small scroll | Record for S2.3: look at it on the phone | | none |
 | Their release list | Record for S2.3: add it to [#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39) | | none |
 | `STATUS.md` promises a new version on the second start | **Fix** the line: usually, not always | They saw it take one more reload on the test address | none |
 
-The fix for #4 has two parts, and its browser check fails without either. A new version now waits until a fully loaded page tells it to take over. The offline copy also tells the browser not to keep its own copy of a file. Without that second part, a first try left Safari's engine with one old file and an empty board on later starts.
+ChatGPT's own runs and figures in `recheck-1.md` come without commands or output. We have not repeated them, so they are unconfirmed and no decision rests on them alone.
+
+What we ran ourselves:
+
+```
+npm test, on the code of ade074e
+  # tests 197  # pass 197  # fail 0
+
+#4 on the code of ade074e, Safari's engine, list of levels served 5 s late
+  first start after update: 0 squares, SyntaxError: Importing binding name 'board' is not found.
+  second start: 25 squares, no error
+
+#4 browser checks for the fix, with one part taken out
+  without "no-store":          webkit fails: the board did not come up on the second start
+  takes over on its own again: webkit fails: the board did not come up
+  without the one-page rule:   webkit fails: the board did not come up (second page open)
+```
+
+The fix for #4 has three parts. A new version waits until the one open page says it has loaded. With a second page open it waits until they are closed. The offline copy tells the browser not to keep its own copy of a file; without that, a first try left Safari's engine with one old file and an empty board on later starts. A copy installed before this fix takes the new version only after the game is closed fully.
 
 Because the fix changes the offline code, ChatGPT re-checks it (round 2, of at most 3).
 
-Lesson: a High finding was lowered by reading the code, without trying it. The reviewer of our own work accepted that. A factory check could be: a High finding is not lowered without a reproduction. It goes to the factory through the project chat.
+Lesson: a High finding was lowered by reading the code, without trying it. Our own reviewer passed that too. A factory check could be: a High finding is not lowered without a reproduction. It goes to the factory through the project chat.
