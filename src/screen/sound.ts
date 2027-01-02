@@ -21,16 +21,23 @@ export const SOUNDS: Record<Sound, readonly Note[]> = {
 // A sound that cannot start within this time of its move is dropped, never played late.
 const LATE_MS = 200;
 const FADE_IN = 0.015;
+// Between the ticks of one finger movement that made several X's.
+const NEXT_TICK = 0.045;
 
 export function soundFor(before: Game, after: Game): Sound | null {
   if (before.status === "playing" && after.status !== "playing") return after.status;
   if (after.hearts < before.hearts) return "wrong";
-  const more = (state: Game["squares"][number]) => {
-    const count = (game: Game) => game.squares.filter((square) => square === state).length;
-    return count(after) > count(before);
-  };
-  if (more("gem")) return "gem";
-  return more("marked") ? "mark" : null;
+  if (more(before, after, "gem") > 0) return "gem";
+  return newMarks(before, after) > 0 ? "mark" : null;
+}
+
+export function newMarks(before: Game, after: Game): number {
+  return more(before, after, "marked");
+}
+
+function more(before: Game, after: Game, state: Game["squares"][number]): number {
+  const count = (game: Game) => game.squares.filter((square) => square === state).length;
+  return count(after) - count(before);
 }
 
 export function soundKey(path: string): string {
@@ -78,9 +85,10 @@ export function speaker(open: () => Audio, on: boolean, now: () => number) {
     } catch {}
   }
 
-  function start(ready: Audio, sound: Sound): void {
+  function start(ready: Audio, sound: Sound, times: number): void {
+    const notes = Array.from({ length: times }, (_, i) => SOUNDS[sound].map((one) => ({ ...one, at: one.at + i * NEXT_TICK }))).flat();
     try {
-      for (const { hz, at, length, loudness, wave } of SOUNDS[sound]) {
+      for (const { hz, at, length, loudness, wave } of notes) {
         const tone = ready.createOscillator();
         const volume = ready.createGain();
         const from = ready.currentTime + at;
@@ -119,13 +127,13 @@ export function speaker(open: () => Audio, on: boolean, now: () => number) {
       }
       if (audio.state !== "running") resume(audio).catch(() => {});
     },
-    play(sound: Sound): void {
+    play(sound: Sound, times = 1): void {
       const asked = audio;
       if (!on || !asked) return;
-      if (asked.state === "running") return start(asked, sound);
+      if (asked.state === "running") return start(asked, sound, times);
       const at = now();
       resume(asked).then(() => {
-        if (audio === asked && asked.state === "running" && now() - at <= LATE_MS) start(asked, sound);
+        if (audio === asked && asked.state === "running" && now() - at <= LATE_MS) start(asked, sound, times);
       }, () => {});
     },
     // Closing also cuts off a sound that is playing. The next touch opens a new one.

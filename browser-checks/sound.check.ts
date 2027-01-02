@@ -121,12 +121,19 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
   test(`${name}: a drag sounds once for each square it crosses off, and not again over the same ones`, () =>
     run({}, async (page) => {
       await wake(page);
+      const four = hz("mark", "mark", "mark", "mark");
       await drag(page, 0, 3, 1);
-      // The first square gets its X when the finger reaches the second, so three steps are three sounds.
-      assert.deepEqual((await recorded(page)).notes, hz("mark", "mark", "mark"));
+      assert.deepEqual((await recorded(page)).notes, four);
       await pause(page);
       await drag(page, 0, 3, 1);
-      assert.deepEqual((await recorded(page)).notes, hz("mark", "mark", "mark"));
+      assert.deepEqual((await recorded(page)).notes, four);
+    }));
+
+  test(`${name}: a swipe that jumps over squares still sounds once for each new X`, () =>
+    run({}, async (page) => {
+      await wake(page);
+      await drag(page, 0, 3, 3);
+      assert.deepEqual((await recorded(page)).notes, hz("mark", "mark", "mark", "mark"));
     }));
 
   test(`${name}: the third wrong gem sounds the loss`, () =>

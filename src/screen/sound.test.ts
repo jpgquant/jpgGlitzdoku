@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { levels } from "../boards/levels.ts";
 import { parseBoard } from "../rules/board.ts";
 import { newGame, play, type Game } from "../rules/game.ts";
-import { loadSound, openAudio, saveSound, soundFor, soundKey, SOUNDS, speaker, type Audio } from "./sound.ts";
+import { loadSound, newMarks, openAudio, saveSound, soundFor, soundKey, SOUNDS, speaker, type Audio } from "./sound.ts";
 
 const start = newGame(parseBoard(levels[0]!));
 const gems = start.solution;
@@ -24,6 +24,25 @@ test("each new X sounds, by tap or by drag", () => {
   const dragged = play(marked, { type: "drag", squares: [0, 1] });
   assert.equal(soundFor(marked, dragged), "mark");
   assert.equal(soundFor(dragged, play(dragged, { type: "drag", squares: [0, 1, 2] })), "mark");
+});
+
+test("one movement counts every new X it makes, and none for squares that had one", () => {
+  const jump = play(start, { type: "drag", squares: [0, 1, 2, 3] });
+  assert.equal(newMarks(start, jump), 4);
+  const some = play(start, { type: "drag", squares: [1, 2] });
+  assert.equal(newMarks(some, play(some, { type: "drag", squares: [0, 1, 2, 3] })), 2);
+});
+
+test("several X's at once tick one after another", () => {
+  const sound = fake();
+  const out = speaker(sound.open, true, sound.now);
+  out.unlock();
+  sound.opened[0]!.wake();
+  out.play("mark", 4);
+  assert.deepEqual(sound.notes, hz("mark", "mark", "mark", "mark"));
+  const times = sound.starts;
+  assert.equal(new Set(times).size, 4);
+  assert.ok(times.every((time, i) => i === 0 || time - times[i - 1]! >= SOUNDS.mark[0]!.length));
 });
 
 test("taking an X away, dragging over X's and a double tap on a gem or a wrong square are silent", () => {
@@ -67,6 +86,7 @@ type Refuses = "nothing" | "resume" | "resume at once" | "notes";
 function fake(refuses: Refuses = "nothing") {
   const opened: { state: string; wake: () => void }[] = [];
   const notes: number[] = [];
+  const starts: number[] = [];
   let time = 0;
   const open = (): Audio => {
     const waiting: (() => void)[] = [];
@@ -85,7 +105,7 @@ function fake(refuses: Refuses = "nothing") {
       },
       createOscillator() {
         if (refuses === "notes") throw new Error("refused");
-        const tone = { type: "", frequency: { value: 0 }, connect() {}, stop() {}, start: () => void notes.push(tone.frequency.value) };
+        const tone = { type: "", frequency: { value: 0 }, connect() {}, stop() {}, start: (when: number) => { notes.push(tone.frequency.value); starts.push(when); } };
         return tone as unknown as OscillatorNode;
       },
       createGain() {
@@ -103,7 +123,7 @@ function fake(refuses: Refuses = "nothing") {
     });
     return audio;
   };
-  return { open, opened, notes, now: () => time, later: (ms: number) => void (time += ms) };
+  return { open, opened, notes, starts, now: () => time, later: (ms: number) => void (time += ms) };
 }
 const settled = () => new Promise((done) => setImmediate(done));
 const hz = (...sounds: (keyof typeof SOUNDS)[]) => sounds.flatMap((sound) => SOUNDS[sound].map((note) => note.hz));
