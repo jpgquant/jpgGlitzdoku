@@ -2,7 +2,7 @@
 
 Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: not ready to release. Sorted by Claude on 3 January 2027 (Auckland). "Fix PR" is PR #40.
 
-**Update, 3 January: the first round of fixes is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. Re-check 1 is answered at the end of this file; it adds to #3 and changes #4, and those two fixes are not merged yet.
+**Update, 3 January: the first round of fixes is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. Re-check 1 is answered at the end of this file; it adds to #3 and changes #4. Those fixes are merged in [PR #43](https://github.com/jpgquant/jpgGlitzdoku/pull/43), on `main` at `bfe0ddc` and on the test address. Re-check 2 has not run yet.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: 
 | Owner decides | 3 | Safari tab can lose the level (#5, decided); the "replay" success line (#6, decided); no keyboard or screen reader play (#15, decided) |
 | Record | the rest | Known limits and steps for the release |
 
-The offline risk (#1, #2) is fixed and merged. The second-tab risk (#3) is mostly fixed; Re-check 1 adds to it. What Safari deletes cannot be fixed here (#5); the owner accepted it.
+The offline risk (#1, #2) is fixed and merged. The second-tab risk (#3) is fixed, with the addition from Re-check 1. What Safari deletes cannot be fixed here (#5); the owner accepted it.
 
 ## Findings
 
@@ -56,7 +56,7 @@ Two findings were missed by builder and reviewer alike and are worth a factory c
 
 Answers `recheck-1.md`, on commit `ade074e`. Its verdict: met with fixes. Release steps can start; the game should not go public before the checks in [#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39). Agreed. #2, #7, #9, #10, #11 and #12 came back fixed.
 
-**Nothing marked "Fix" below is merged yet.** The fixes are in the pull request after this one, with their checks.
+The fixes marked below are merged in PR #43, with their checks.
 
 | Point | Decision | What was checked | Tier |
 |---|---|---|---|
