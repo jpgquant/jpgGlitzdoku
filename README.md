@@ -40,7 +40,7 @@ On a Mac, run `npm ci --ignore-scripts` inside that container first, because the
 
 ## Data
 
-None.
+The game keeps your level, language and sound choice on your device and sends nothing. In a Safari browser tab, iPhone or Mac may delete them after seven days of Safari use without a visit, so you may start again at level 1. Added to the Home Screen, the app is exempt from that rule ([accepted 3 January 2027](https://claude.ai/code/project/chan_01LWPfPUtpSw2Tb6rvsyY9Br?thread=cmsg_01LWPfPUtpSw2Tb6rvsyY9BrTtMGMjB9j9p1BV6TV5Jo7X)).
 
 ## Secrets
 
