@@ -2,7 +2,7 @@
 
 One page, plain words. Juan approved it on 1 Jan 2027. Change it only with his approval, and date each change.
 
-Changed 2 Jan 2027 (Juan): version 1 has 10 levels, easy to hard, and remembers the level reached ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)). Hints and sound wait until after the release.
+Changed 2 Jan 2027 (Juan): 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)).
 
 ## Problem
 
@@ -32,8 +32,8 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 - [ ] The game opens at its web address on Juan's iPhone and Mac, with no sign-in, no ads and no tracking.
 - [ ] It installs on the iPhone Home Screen and opens full screen from its own icon.
 - [ ] After the first visit, it opens and can be solved with the iPhone in aeroplane mode.
-- [ ] It has 10 levels that get harder step by step, from 5 x 5 to 10 x 10. A computer check proves that each has exactly one solution, can be solved without guessing, and is harder than the one before.
-- [ ] The game remembers the level reached on the device, and sends it nowhere.
+- [ ] It has 10 levels, 5 x 5 to 10 x 10. A computer check proves each has one solution, needs no guessing and is harder than the last.
+- [ ] The game remembers the level reached, only on the device.
 - [ ] Each board is stored as data, separate from the game. A test loads a second board of a different size without any change to the game's code.
 - [ ] Tests cover every rule: row, column, vault and touching, including diagonally.
 - [ ] The player can mark one square with a tap or several with one drag, and can tell vaults apart without relying on colour.
@@ -52,7 +52,7 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 ## Out of scope for version 1
 
 - More than 10 levels, daily puzzles, a board maker, scores, hints, helper buttons, timers and sound.
-- Leaderboards, accounts, or any data about players. The chosen language and the level reached stay on the device.
+- Leaderboards, accounts, or any data about players.
 - App Store or Google Play versions, and testing on Android.
 - Ads, payments and promotion.
 - Changes to other pages of Juan's website.
