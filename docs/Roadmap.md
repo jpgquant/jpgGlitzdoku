@@ -45,8 +45,8 @@ Done when: Juan has tried a test version on his iPhone and Mac and accepts it on
 | S1.2 | The screen: coloured vaults, marking, placing gems, hearts, win and lose, all in both languages | ✅ verified ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)) | Claude |
 | S1.3 | Home Screen install and offline play | ✅ verified ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)) | Claude |
 | S1.4 | Put a test version online at `/test` | ✅ verified ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)) | Claude, covered by Juan's go |
-| S1.6 | Ten levels, easy to hard, and the level reached is remembered ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)). Runs before S1.5 | 🔵 now | Claude |
-| S1.5 | Try it on both devices and accept S1 | ⏭️ after S1.6 | Juan, about 10 minutes |
+| S1.6 | Ten levels, easy to hard, and the level reached is remembered ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)). Runs before S1.5 | ✅ verified ([#20](https://github.com/jpgquant/jpgGlitzdoku/pull/20)) | Claude |
+| S1.5 | Try it on both devices and accept S1 | ⏭️ | Juan, about 10 minutes |
 
 ### S2 Release ⏳
 
