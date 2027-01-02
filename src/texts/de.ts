@@ -2,9 +2,9 @@ import type { Texts } from "./en.ts";
 
 export const de: Texts = {
   ruleVaults: "In jedem Tresor liegt genau ein Edelstein.",
-  ruleLines: "In jeder Zeile und Spalte liegt nur ein Edelstein.",
+  ruleLines: "In jeder Zeile und Spalte liegt genau ein Edelstein.",
   ruleTouch: "Edelsteine berühren sich nie, auch nicht an den Ecken.",
-  howTo: "Tippen: markieren. Ziehen: mehrere markieren. Doppelt tippen: Edelstein setzen.",
+  howTo: "Tippen: markieren. Entlang einer Zeile oder Spalte ziehen: mehrere markieren. Doppelt tippen: Edelstein setzen. Jedes Rätsel hat nur eine Lösung: Ein Edelstein an anderer Stelle kostet ein Herz.",
   hearts: "Übrige Herzen: {count}",
   vaults: "Tresore mit Edelstein: {count} von {total}",
   vaultCount: "{count} von {total} Tresoren",

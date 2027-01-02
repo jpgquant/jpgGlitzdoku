@@ -117,6 +117,62 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       }
     })));
 
+  // The check's own wait for a worker to give up: nothing installing, waiting or active.
+  const gaveUp = (page: Page) => page.waitForFunction(async () => {
+    const found = await navigator.serviceWorker.getRegistration();
+    return !found || (!found.installing && !found.waiting && !found.active);
+  });
+
+  test(`${name}: a first visit that misses a file is put right by the next one`, () =>
+    withPage((page) => inFolder(async (folder) => {
+      // The page itself does not ask for this file, so only the offline copy misses it.
+      const icon = join(folder, "icons", "icon-test-512.png");
+      const kept = readFileSync(icon);
+      rmSync(icon);
+      const site = await serve("/test/", folder);
+      try {
+        await page.goto(site.url, { waitUntil: "networkidle" });
+        await gaveUp(page);
+        writeFileSync(icon, kept);
+        await visit(page, site.url);
+        site.close();
+        await page.reload({ waitUntil: "load" });
+        await solve(page);
+      } finally {
+        site.close();
+      }
+    })));
+
+  test(`${name}: an update with a file of another version is refused, and the next good one is taken`, () =>
+    withPage((page) => inFolder(async (folder) => {
+      const site = await serve("/test/", folder);
+      try {
+        await visit(page, site.url);
+        const before = await cacheNames(page);
+        change(folder, "Changed");
+        // Not stamped again: the server hands out a style sheet the new version was not built with.
+        const style = join(folder, "style.css");
+        const right = readFileSync(style, "utf8");
+        writeFileSync(style, `${right}\n/* another version */`);
+        await page.reload({ waitUntil: "load" });
+        await page.waitForFunction(async () => (await caches.keys()).length === 2);
+        await page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration())!.installing);
+        await page.reload({ waitUntil: "load" });
+        assert.equal(await heading(page), "Glitzdoku", "the refused update was shown");
+        assert.ok((await cacheNames(page)).includes(before[0]!), "the working copy was thrown away");
+        writeFileSync(style, right);
+        await page.reload({ waitUntil: "load" });
+        await replaced(page, before[0]!);
+        await page.reload({ waitUntil: "load" });
+        assert.equal(await heading(page), "Changed");
+        site.close();
+        await page.reload({ waitUntil: "load" });
+        assert.equal(await heading(page), "Changed");
+      } finally {
+        site.close();
+      }
+    })));
+
   test(`${name}: the test version and the released game keep their own files, language and name`, () =>
     withPage((page) => inFolder(async (folder) => {
       cpSync(DIST, join(folder, "test"), { recursive: true });

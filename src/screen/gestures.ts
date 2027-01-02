@@ -45,6 +45,7 @@ export function gestures(size: number) {
     },
     cancel(): void {
       press = null;
+      lastTap = null;
     },
     reset(): void {
       press = null;

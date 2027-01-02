@@ -30,6 +30,28 @@ for (const { level, board } of boards) {
   });
 }
 
+// A second solver that shares no code with the game's: one column per row, read straight from the letters.
+function solve(vaults: readonly string[], columns: number[] = []): number[][] {
+  const row = columns.length;
+  if (row === vaults.length) return [columns.map((column, r) => r * vaults.length + column)];
+  return [...vaults.keys()].flatMap((column) => {
+    const taken = columns.some((other, r) =>
+      other === column || vaults[r]![other] === vaults[row]![column] || (r === row - 1 && Math.abs(other - column) < 2));
+    return taken ? [] : solve(vaults, [...columns, column]);
+  });
+}
+
+test("a second solver finds the same single solution on every level", () => {
+  for (const { level, data, board } of boards) assert.deepEqual(solve(data.vaults), findSolutions(board), `level ${level}`);
+});
+
+test("no step of the no-guessing solver rules out a square of the solution", () => {
+  for (const { level, data, board } of boards) {
+    const solution = solve(data.vaults)[0]!;
+    rate(board, (square) => assert.ok(!solution.includes(square), `level ${level}, square ${square}`));
+  }
+});
+
 test("the sizes run from 5 x 5 to 10 x 10, each for its block of levels", () => {
   const sizes = [[5, 10], [6, 14], [7, 18], [8, 19], [9, 19], [10, 20]].flatMap(([size, count]) => Array(count).fill(size));
   assert.deepEqual(boards.map(({ board }) => board.size), sizes);
