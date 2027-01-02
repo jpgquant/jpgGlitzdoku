@@ -2,7 +2,7 @@
 
 Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: not ready to release. Sorted by Claude on 3 January 2027 (Auckland). "Fix PR" is PR #40.
 
-**Update, 3 January: every fix is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. Re-check 1 is answered at the end of this file.
+**Update, 3 January: the first round of fixes is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. Re-check 1 is answered at the end of this file; it adds to #3 and changes #4, and those two fixes are not merged yet.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: 
 | Owner decides | 3 | Safari tab can lose the level (#5, decided); the "replay" success line (#6, decided); no keyboard or screen reader play (#15, decided) |
 | Record | the rest | Known limits and steps for the release |
 
-The offline risk (#1, #2) and the second-tab risk (#3) are fixed and merged. What Safari deletes cannot be fixed here (#5); the owner accepted it.
+The offline risk (#1, #2) is fixed and merged. The second-tab risk (#3) is mostly fixed; Re-check 1 adds to it. What Safari deletes cannot be fixed here (#5); the owner accepted it.
 
 ## Findings
 
@@ -21,7 +21,7 @@ The offline risk (#1, #2) and the second-tab risk (#3) are fixed and merged. Wha
 | 1 | The offline copy is all or nothing, and a failure is silent | High | Record, and test added | Kept on purpose. New browser check: a first visit that misses a file is put right by the next one, in Chromium and WebKit | green |
 | 2 | An update could store files of two versions under one name | High | **Fix**: every file is checked against its SHA-256, and nothing is stored unless all match | New browser check: a wrong file is refused, the old copy stays, the next good update is taken. It fails without the check. A first try of this fix left Safari's engine with 16 of 127 files after a failed first visit; the check from #1 caught it | green |
 | 3 | A second tab that is behind can lower the stored level | High | **Fix** | Confirmed in `view.ts`. New unit and browser checks; the browser check fails on the old line | green |
-| 4 | A new version can take over an open page; "second start" is not certain | High (part of their top risk) | Record, **our level: low** | Read `service-worker.ts` and `main.ts`: all code is loaded at the start, so only a load that races the update could get both versions, and the next load is whole again. Not tested | green |
+| 4 | A new version can take over an open page; "second start" is not certain | High (part of their top risk) | Record, **our level: low**. Changed in Re-check 1: High, fix | Read `service-worker.ts` and `main.ts`: all code is loaded at the start, so only a load that races the update could get both versions, and the next load is whole again. Not tested then | green |
 | 5 | Safari in a tab may delete the level after seven days of use without a visit, or when space is short; a Home Screen app is exempt from the first | High | Skip the fix. **Owner decided, 3 January: accept it and say so in the README** | Matches WebKit's published policy as far as known; not tested on a device. No way to keep it for certain without a server. A storage request is no guarantee and some browsers show a prompt for it | none |
 | 6 | The vision says the last gem "offers a replay"; the game offers the next level | part 1: not met | **Owner decided, 3 January: keep "next level" and change the vision line** | Confirmed in `view.ts`. Replay exists only after level 100 (back to level 1), and restart after a loss. The owner later asked for no way back ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)) | none |
 | 7 | The difficulty score depends on the order the rater tries steps | Medium | **Fix**, in its own pull request before the release: the same 100 boards, sorted again inside each size by the average over many fixed step orders | Reproduced: taking the last open step instead of the first changes 90 of 100 scores. Averaged over 60 to 600 random orders, 46 of 99 levels are easier than the one before, 28 of them by more than 10%. The owner asked for each level to be a bit harder | amber |
