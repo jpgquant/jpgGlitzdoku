@@ -158,6 +158,25 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.equal(await state(page, sizeOf(2)), "marked");
     }, null));
 
+  // The last level before the board grows, so that the gestures have a new size to follow without a reload.
+  const grows = levels.findIndex((data, i) => i > 0 && data.vaults.length > levels[i - 1]!.vaults.length);
+  test(`${name}: taps land on the right square when the next level has a bigger board`, () =>
+    run(PHONE, async (page) => {
+      for (const gem of solutionOf(grows)) await place(page, gem, true);
+      await page.locator(".again").waitFor({ state: "visible" });
+      await page.locator(".again").tap();
+      const size = levels[grows]!.vaults.length;
+      assert.ok(size > levels[grows - 1]!.vaults.length);
+      assert.equal(await page.locator(".square").count(), size ** 2);
+      // The second square of the second row: a column count left over from the smaller board would miss it.
+      await tap(page, size + 1, true);
+      assert.equal(await state(page, size + 1), "marked");
+      const corner = size * size - 1;
+      await tap(page, corner, true);
+      assert.equal(await state(page, corner), "marked");
+      assert.equal(await page.locator('.square[data-state="marked"]').count(), 2);
+    }, String(grows)));
+
   test(`${name}: after the last level the game says that all are solved and offers level 1 again`, () =>
     run(PHONE, async (page) => {
       for (const gem of solution) await place(page, gem, true);
