@@ -1,0 +1,141 @@
+// Home Screen files and offline play in Chromium and in WebKit: no server, a changed build, and both versions at once.
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { chromium, devices, webkit, type Browser, type Page } from "playwright";
+import { stamp } from "../scripts/stamp.ts";
+import { board as data } from "../src/boards/board-1.ts";
+import { parseBoard } from "../src/rules/board.ts";
+import { findSolutions } from "../src/rules/solver.ts";
+import { en } from "../src/texts/en.ts";
+import { serve } from "./serve.ts";
+
+const DIST = join(import.meta.dirname, "..", "dist");
+const solution = findSolutions(parseBoard(data))[0]!;
+
+const cacheNames = (page: Page) => page.evaluate(async () => (await caches.keys()).sort());
+const heading = (page: Page) => page.locator("h1").textContent();
+
+async function visit(page: Page, url: string): Promise<void> {
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+}
+
+// Waits until the new copy is the only one: the old one is deleted when the new worker takes over.
+async function replaced(page: Page, old: string): Promise<void> {
+  const deadline = Date.now() + 10_000;
+  let names = await cacheNames(page);
+  while (names.length !== 1 || names[0] === old) {
+    assert.ok(Date.now() < deadline, `the old copy is still there: ${names}`);
+    await page.waitForTimeout(100);
+    names = await cacheNames(page);
+  }
+}
+
+async function solve(page: Page): Promise<void> {
+  for (const gem of solution) {
+    const square = page.locator(`[data-square="${gem}"]`);
+    await square.tap();
+    await square.tap();
+  }
+  assert.equal(await page.locator(".result-title").textContent(), en.wonTitle);
+}
+
+async function inFolder(run: (folder: string) => Promise<void>): Promise<void> {
+  const folder = mkdtempSync(join(tmpdir(), "glitzdoku-"));
+  try {
+    cpSync(DIST, folder, { recursive: true });
+    await run(folder);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+function change(folder: string, heading: string): void {
+  const file = join(folder, "index.html");
+  writeFileSync(file, readFileSync(file, "utf8").replace(/<h1>.*<\/h1>/, `<h1>${heading}</h1>`));
+  stamp(folder);
+}
+
+for (const [name, engine] of Object.entries({ chromium, webkit })) {
+  async function withPage(check: (page: Page, browser: Browser) => Promise<void>): Promise<void> {
+    const browser = await engine.launch();
+    try {
+      const page = await (await browser.newContext({ ...devices["iPhone 15"], locale: "en-NZ" })).newPage();
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(String(error)));
+      page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+      await check(page, browser);
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  }
+
+  test(`${name}: after one visit the game loads and is solved with no server`, () =>
+    withPage(async (page) => {
+      const site = await serve();
+      await visit(page, site.url);
+      site.close();
+      await assert.rejects(fetch(site.url), "the server is still answering");
+      await page.reload({ waitUntil: "load" });
+      await solve(page);
+      const head = await page.evaluate(() => Promise.all(
+        [...document.querySelectorAll<HTMLLinkElement>("link[rel=manifest], link[rel=apple-touch-icon]")]
+          .map(async (link) => (await caches.match(link.href)) !== undefined)));
+      assert.deepEqual(head, [true, true], "the manifest and the Home Screen icon are not kept");
+    }));
+
+  test(`${name}: a changed build replaces the stored copy`, () =>
+    withPage((page) => inFolder(async (folder) => {
+      const site = await serve("/test/", folder);
+      try {
+        await visit(page, site.url);
+        const before = await cacheNames(page);
+        assert.equal(before.length, 1);
+        change(folder, "Changed");
+        // The first start still shows the stored copy, and fetches the new one behind it.
+        await page.reload({ waitUntil: "load" });
+        await replaced(page, before[0]!);
+        await page.reload({ waitUntil: "load" });
+        assert.equal(await heading(page), "Changed");
+        site.close();
+        await page.reload({ waitUntil: "load" });
+        assert.equal(await heading(page), "Changed");
+      } finally {
+        site.close();
+      }
+    })));
+
+  test(`${name}: the test version and the released game keep their own files, language and name`, () =>
+    withPage((page) => inFolder(async (folder) => {
+      cpSync(DIST, join(folder, "test"), { recursive: true });
+      change(join(folder, "test"), "Test build");
+      const site = await serve("/", folder);
+      try {
+        await visit(page, site.url);
+        await page.locator(".language").click();
+        // The released game's worker is in charge of /test/ until the test version has its own, and must let it through.
+        await visit(page, `${site.url}test/`);
+        assert.equal(await heading(page), "Test build");
+        assert.equal(await page.locator("html").getAttribute("lang"), "en");
+        const names = await cacheNames(page);
+        assert.deepEqual(names.map((cache) => cache.split(":")[1]), ["/", "/test/"]);
+        const installed = () => page.evaluate(() =>
+          document.querySelector('meta[name="apple-mobile-web-app-title"]')!.getAttribute("content"));
+        assert.equal(await installed(), "Glitzdoku Test");
+        site.close();
+        await page.goto(site.url, { waitUntil: "load" });
+        assert.equal(await heading(page), "Glitzdoku");
+        assert.equal(await page.locator("html").getAttribute("lang"), "de");
+        assert.equal(await installed(), "Glitzdoku");
+        await page.goto(`${site.url}test/`, { waitUntil: "load" });
+        assert.equal(await heading(page), "Test build");
+        assert.deepEqual(await cacheNames(page), names);
+      } finally {
+        site.close();
+      }
+    })));
+}

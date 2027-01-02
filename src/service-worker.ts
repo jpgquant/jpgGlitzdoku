@@ -1,0 +1,48 @@
+// Keeps a copy of this version's own files, so the game starts without a connection.
+
+// scripts/build.mjs writes both lines, so a changed build is a changed service worker, which browsers then install.
+const VERSION = "unbuilt";
+const FILES: string[] = [];
+
+interface Lifecycle extends Event { waitUntil(done: Promise<unknown>): void }
+interface Fetching extends Event { request: Request; respondWith(response: Promise<Response>): void }
+const worker = globalThis as unknown as {
+  registration: { scope: string };
+  skipWaiting(): Promise<void>;
+  addEventListener(type: "install" | "activate", listener: (event: Lifecycle) => void): void;
+  addEventListener(type: "fetch", listener: (event: Fetching) => void): void;
+};
+
+const scope = new URL(worker.registration.scope);
+// The test version and the released game share one address, so each names its cache after its folder.
+const PREFIX = `glitzdoku:${scope.pathname}:`;
+const CACHE = PREFIX + VERSION;
+const urls = FILES.map((file) => new URL(file, scope).href);
+
+worker.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // "reload" skips the browser's own short-lived copy, which may still hold the version before.
+    await cache.addAll(urls.map((url) => new Request(url, { cache: "reload" })));
+    await worker.skipWaiting();
+  })());
+});
+
+worker.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const old = (await caches.keys()).filter((name) => name.startsWith(PREFIX) && name !== CACHE);
+    await Promise.all(old.map((name) => caches.delete(name)));
+  })());
+});
+
+// Only this version's own files are answered. The released game's folder holds /test/, which must pass through.
+worker.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  url.search = "";
+  url.hash = "";
+  if (event.request.method !== "GET" || !urls.includes(url.href)) return;
+  event.respondWith((async () => {
+    const kept = await (await caches.open(CACHE)).match(url.href);
+    return kept ?? fetch(event.request);
+  })());
+});

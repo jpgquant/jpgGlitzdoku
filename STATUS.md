@@ -8,7 +8,7 @@ On track: Juan started the build on 2 Jan. The rules, the first board, the scree
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#13](https://github.com/jpgquant/jpgGlitzdoku/issues/13)); S1.4 is next.
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)); S1.4 is next.
 
 ## Priorities
 
@@ -34,7 +34,7 @@ None.
 ## Risks
 
 - The cloud is not an iPhone: Home Screen install and offline play are proven only when Juan tries the test version.
-- An installed app can keep showing an old version, so updating the stored copy needs its own test.
+- An installed app shows a new version only on the second start after it is published.
 - Only a one-off script showed that the board can be solved without guessing; how hard it feels is known when Juan plays it.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. If Juan mistaps, the squares or the board size change in S2.1.
 - Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviews the game before the release.

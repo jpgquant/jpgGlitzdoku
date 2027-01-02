@@ -1,9 +1,10 @@
+import { folderOf } from "./folder.ts";
+
 export type Language = "en" | "de";
 type Store = () => Pick<Storage, "getItem" | "setItem">;
 
-// The test version and the released game share one address, so the key carries the folder.
 export function storageKey(path: string): string {
-  return `glitzdoku:${path.slice(0, path.lastIndexOf("/") + 1)}:language`;
+  return `glitzdoku:${folderOf(path)}:language`;
 }
 
 // A browser can refuse storage, in private browsing for example; reaching for it may already throw.
