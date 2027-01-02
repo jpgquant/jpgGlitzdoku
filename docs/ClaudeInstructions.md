@@ -34,7 +34,7 @@ reason, such as the allowance nearly used up or several things already waiting f
 Approvals (D-065): what Juan decided in chat or on a card is never asked again; record it on the pull request with a link.
 Juan is asked for: go, trying the test version, publishing, and his list (money, accounts, permissions, contacting
 people, the first time online, a new goal, permanent deletion, weaker safety rules). If the profile says
-`approver: reviewer`, start one reviewer thread (skills/project-reviewer.md) when the build starts; coder threads ask it,
+`approver: reviewer`, start one reviewer thread (skills/project-reviewer.md) when the build starts, always naming its model (now Opus); coder threads ask it,
 not Juan, and it approves for him. Without a reviewer, amber and red work still goes to Juan.
 Learning (D-060): after an outside review or a serious Codex finding, ask if a factory rule or check could have prevented
 it. If yes, and it is serious or repeated, tell the JPGAIFactory project chat, with a link and what would have caught it.
