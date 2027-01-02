@@ -71,6 +71,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         await tap(page, first, touch);
         assert.equal(await state(page, first), "empty");
         for (const gem of solution) await place(page, gem, touch);
+        // The box is still fading in, so its button must not take a tap yet.
+        assert.equal(await page.locator(".again").isVisible(), false);
+        await page.locator(".again").waitFor({ state: "visible" });
         assert.deepEqual(await states(page, solution), solution.map(() => "gem"));
         assert.equal(await page.locator(".vault-map.filled").count(), board.size);
         assert.equal(await page.locator(".result-title").textContent(), en.wonTitle);
@@ -92,6 +95,21 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         assert.equal(await state(page, wrong[0]!), "empty");
       }));
   }
+
+  test(`${name}: a thick line separates two vaults, and only two vaults`, () =>
+    run(PHONE, async (page) => {
+      const line = (square: number, side: "right" | "bottom") =>
+        page.locator(`[data-square="${square}"]`).evaluate(
+          (node, property) => parseFloat(getComputedStyle(node).getPropertyValue(property)), `border-${side}-width`);
+      for (const [side, step] of [["right", 1], ["bottom", board.size]] as const) {
+        const inside = [...board.vaultOf.keys()].filter((square) =>
+          side === "right" ? square % board.size < board.size - 1 : square < board.size * (board.size - 1));
+        const apart = inside.find((square) => board.vaultOf[square] !== board.vaultOf[square + step])!;
+        const together = inside.find((square) => board.vaultOf[square] === board.vaultOf[square + step])!;
+        const [thick, thin] = [await line(apart, side), await line(together, side)];
+        assert.ok(thick >= 2 * thin, `${side}: ${thick} between vaults, ${thin} inside one`);
+      }
+    }));
 
   test(`${name}: a mouse drag marks one line and never unmarks`, () =>
     run({}, async (page) => {

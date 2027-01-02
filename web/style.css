@@ -54,12 +54,13 @@ button {
   min-width: 0;
   min-height: 0;
   background: var(--vault);
-  border: 0.5px solid rgb(0 0 0 / 45%);
+  border: 1px solid rgb(0 0 0 / 30%);
 }
-.edge-top { border-top: 1.5px solid var(--line); }
-.edge-bottom { border-bottom: 1.5px solid var(--line); }
-.edge-left { border-left: 1.5px solid var(--line); }
-.edge-right { border-right: 1.5px solid var(--line); }
+/* Whole pixels: Chromium rounds 1.5px down to 1px, the same as a grid line. */
+.edge-top { border-top: 2px solid var(--line); }
+.edge-bottom { border-bottom: 2px solid var(--line); }
+.edge-left { border-left: 2px solid var(--line); }
+.edge-right { border-right: 2px solid var(--line); }
 
 .vault-0 { --vault: #5b3a8e; }
 .vault-1 { --vault: #1f5f8b; }
@@ -110,7 +111,7 @@ button {
   /* Late enough for the last gem or heart to be seen. */
   animation: appear 0.3s 0.6s both;
 }
-@keyframes appear { from { opacity: 0; } }
+@keyframes appear { from { opacity: 0; visibility: hidden; } }
 .result[hidden] { display: none; }
 .result h2 { margin: 0.25rem 0; }
 .result p { margin: 0 0 0.75rem; }
