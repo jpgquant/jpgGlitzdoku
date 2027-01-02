@@ -57,7 +57,9 @@ Done when: every success line in the [vision](ProjectVision.md) is true and Juan
 | Step | What | Status | Who |
 |---|---|---|---|
 | S2.1 | Fixes from Juan's test, and automatic checks in Safari's and Chrome's engines ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)) | ✅ verified (tests in its PR) | Claude |
-| S2.2 | Independent ChatGPT review, and fixes for what it finds (`skills/stage-review.md`) | ⏭️ | Juan pastes one prompt, Claude fixes |
+| S2.5 | 100 levels, 5 x 5 to 10 x 10, each a bit harder, made at random once and the same for every player, as Juan asked. Runs before S2.2 | ⏭️ | Claude |
+| S2.6 | Sound, as Juan asked. Runs before S2.2 | ⏳ | Claude |
+| S2.2 | Independent ChatGPT review, and fixes for what it finds (`skills/stage-review.md`) | ⏳ | Juan pastes one prompt, Claude fixes |
 | S2.3 | GitHub release and version 1 online | ⏳ | Claude, red: Juan approves |
 | S2.4 | Solve levels 1 to 5 on the iPhone and one level on the Mac, and close the acceptance issue | ⏳ | Juan, about 20 minutes |
 
@@ -67,4 +69,4 @@ Juan answers one question: would he play a new board this week? If yes, the next
 
 ## Later, not in version 1
 
-More than 10 levels, daily puzzles, hints, sound and leaderboards. Leaderboards are the biggest step, because they need a server and store player names and times.
+Daily puzzles, hints and leaderboards. Leaderboards are the biggest step, because they need a server and store player names and times.
