@@ -13,7 +13,7 @@ import { serve } from "./serve.ts";
 const board = parseBoard(levels.at(-1)!);
 const solution = findSolutions(board)[0]!;
 const solutionOf = (level: number) => findSolutions(parseBoard(levels[level - 1]!))[0]!;
-const LEVEL_KEY = "glitzdoku:/test/:level:2";
+const LEVEL_KEY = "glitzdoku:/test/:level:3";
 const wrong = [...board.vaultOf.keys()].filter((square) => !solution.includes(square));
 const SHOTS = process.env.SHOTS;
 const PHONE = devices["iPhone 15"];
@@ -183,11 +183,11 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     run(PHONE, async (page) => {
       for (const gem of solution) await place(page, gem, true);
       await page.locator(".again").waitFor({ state: "visible" });
-      assert.equal(await page.locator(".result-text").textContent(), en.doneText.replace("{total}", "10"));
+      assert.equal(await page.locator(".result-text").textContent(), en.doneText.replace("{total}", String(levels.length)));
       assert.equal(await page.locator(".again").textContent(), en.fromStart);
-      // Closing the game on this box keeps level 10; only the button starts over.
+      // Closing the game on this box keeps the last level; only the button starts over.
       await page.reload({ waitUntil: "networkidle" });
-      assert.equal(await page.locator(".level-name").textContent(), "Level 10");
+      assert.equal(await page.locator(".level-name").textContent(), `Level ${levels.length}`);
       for (const gem of solution) await place(page, gem, true);
       await page.locator(".again").waitFor({ state: "visible" });
       await page.locator(".again").tap();
@@ -196,18 +196,54 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       assert.equal(await page.locator(".level-name").textContent(), "Level 1");
     }));
 
-  test(`${name}: a stored level that makes no sense, or from the first set of boards, starts at level 1`, () =>
+  test(`${name}: a stored level that makes no sense, or from an earlier set of boards, starts at level 1`, () =>
     run(PHONE, async (page) => {
       assert.equal(await page.locator(".level-name").textContent(), "Level 1");
       await page.evaluate(() => {
-        localStorage.removeItem("glitzdoku:/test/:level:2");
+        localStorage.removeItem("glitzdoku:/test/:level:3");
         localStorage.setItem("glitzdoku:/test/:level", "7");
+        localStorage.setItem("glitzdoku:/test/:level:2", "9");
       });
       await page.reload({ waitUntil: "networkidle" });
       assert.equal(await page.locator(".level-name").textContent(), "Level 1");
-    }, "99"));
+    }, "999"));
 
-  test(`${name}: on a small phone the rules stay on the first screen, at level 1 and level 10, in German`, async () => {
+  test(`${name}: on the test version ?level opens a late level, and winning it changes no saved level`, () =>
+    run(PHONE, async (page) => {
+      const title = () => page.locator(".level-name").textContent();
+      await page.goto(`${site.url}?level=85`, { waitUntil: "networkidle" });
+      assert.equal(await title(), "Level 85");
+      for (const gem of solutionOf(85)) await place(page, gem, true);
+      await page.locator(".again").waitFor({ state: "visible" });
+      await page.locator(".again").tap();
+      assert.equal(await title(), "Level 86");
+      await page.goto(site.url, { waitUntil: "networkidle" });
+      assert.equal(await title(), "Level 3");
+      // Also when the asked level is the one reached, and when it is the last one.
+      for (const level of [3, levels.length]) {
+        await page.goto(`${site.url}?level=${level}`, { waitUntil: "networkidle" });
+        for (const gem of solutionOf(level)) await place(page, gem, true);
+        await page.locator(".again").waitFor({ state: "visible" });
+        await page.locator(".again").tap();
+        await page.goto(site.url, { waitUntil: "networkidle" });
+        assert.equal(await title(), "Level 3", `after winning level ${level}`);
+      }
+    }, "3"));
+
+  test(`${name}: the main address ignores ?level`, async () => {
+    const released = await serve("/");
+    const browser = await engine.launch();
+    try {
+      const page = await (await browser.newContext(PHONE)).newPage();
+      await page.goto(`${released.url}?level=85`, { waitUntil: "networkidle" });
+      assert.equal(await page.locator(".level-name").textContent(), "Level 1");
+    } finally {
+      await browser.close();
+      released.close();
+    }
+  });
+
+  test(`${name}: on a small phone the rules stay on the first screen, at level 1 and the last level, in German`, async () => {
     for (const level of [1, levels.length]) {
       await run({ ...PHONE, viewport: { width: 375, height: 553 }, locale: "de-DE" }, async (page) => {
         const bottom = await page.locator(".rules").evaluate((rules) => rules.getBoundingClientRect().bottom);

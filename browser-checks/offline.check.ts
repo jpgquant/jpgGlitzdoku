@@ -82,7 +82,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await visit(page, site.url);
       site.close();
       await assert.rejects(fetch(site.url), "the server is still answering");
-      await page.reload({ waitUntil: "load" });
+      await page.goto(`${site.url}?level=85`, { waitUntil: "load" });
+      assert.equal(await page.locator(".level-name").textContent(), "Level 85", "the level link does not open offline");
+      await page.goto(site.url, { waitUntil: "load" });
       await solve(page);
       await page.reload({ waitUntil: "load" });
       assert.equal(await page.locator(".level-name").textContent(), "Level 2", "the level reached is not kept");

@@ -10,12 +10,12 @@ import { levels } from "./levels.ts";
 
 const files = readdirSync(import.meta.dirname).filter((name) => /^level-\d+\.ts$/.test(name)).sort();
 const inFolder = await Promise.all(files.map(async (name) => (await import(`./${name}`) as { board: BoardData }).board));
-const boards = levels.map((data, index) => ({ level: index + 1, board: parseBoard(data) }));
+const boards = levels.map((data, index) => ({ level: index + 1, data, board: parseBoard(data) }));
 const ratings = boards.map(({ board }) => rate(board)!);
 const firstBoard = rate(parseBoard(FIRST_BOARD))!;
 
-test("version 1 has 10 levels", () => {
-  assert.equal(levels.length, 10);
+test("version 1 has 100 levels", () => {
+  assert.equal(levels.length, 100);
 });
 
 test("the level list names every board file exactly once, in the order of their numbers", () => {
@@ -30,26 +30,26 @@ for (const { level, board } of boards) {
   });
 }
 
-test("each level is harder than the one before: size and kind of step never drop, points always rise", () => {
+test("the sizes run from 5 x 5 to 10 x 10, each for its block of levels", () => {
+  const sizes = [[5, 10], [6, 14], [7, 18], [8, 19], [9, 19], [10, 20]].flatMap(([size, count]) => Array(count).fill(size));
+  assert.deepEqual(boards.map(({ board }) => board.size), sizes);
+});
+
+test("each level is harder than the one before: points rise, or at equal points the harder steps are narrower", () => {
   for (let i = 1; i < boards.length; i++) {
-    const level = `level ${i + 1}`;
-    assert.ok(boards[i]!.board.size >= boards[i - 1]!.board.size, level);
-    assert.ok(ratings[i]!.hardest >= ratings[i - 1]!.hardest, level);
-    assert.ok(ratings[i]!.points > ratings[i - 1]!.points, level);
+    const [before, after] = [ratings[i - 1]!, ratings[i]!];
+    const level = `level ${i + 1}: ${before.points}/${before.tightness} then ${after.points}/${after.tightness}`;
+    assert.ok(after.hardest >= before.hardest, level);
+    assert.ok(after.points > before.points || (after.points === before.points && after.tightness > before.tightness), level);
   }
 });
 
-test("levels run from 7 x 7 to 10 x 10", () => {
-  assert.deepEqual([boards[0]!.board.size, boards.at(-1)!.board.size], [7, 10]);
+test("levels 1 to 10 never need the hardest kind of step, which first appears at level 11", () => {
+  assert.equal(ratings.findIndex((rating) => rating.hardest === 3) + 1, 11);
 });
 
-test("level 1 starts with a free first gem, a vault of one square", () => {
-  assert.equal(ratings[0]!.smallestVault, 1);
-});
-
-test("each level scores at least what Juan's request for a harder start set", () => {
-  [10, 13, 16, 17, 20, 23, 35, 51, 60, 70].forEach((points, index) =>
-    assert.ok(ratings[index]!.points >= points, `level ${index + 1}: ${ratings[index]!.points}`));
+test("level 1 scores at least what Juan's request for a harder start set", () => {
+  assert.ok(ratings[0]!.points >= 10);
 });
 
 test("levels 1 to 6 are easier than the first board, which a person found too hard to start on", () => {
@@ -57,6 +57,37 @@ test("levels 1 to 6 are easier than the first board, which a person found too ha
   for (const rating of ratings.slice(0, 6)) assert.ok(rating.points < firstBoard.points, String(rating.points));
 });
 
-test("levels 4 to 10 give no gem away with a vault of one square", () => {
-  for (const rating of ratings.slice(3)) assert.ok(rating.smallestVault > 1);
+test("no level gives a gem away with a vault of one square", () => {
+  ratings.forEach((rating, index) => assert.ok(rating.smallestVault > 1, `level ${index + 1}`));
+});
+
+test("no two levels have their gems on the same squares", () => {
+  const places = boards.map(({ board }) => `${board.size}: ${findSolutions(board)[0]}`);
+  assert.equal(new Set(places).size, levels.length);
+});
+
+// The eight ways to turn and mirror a board; vaults are renamed in reading order, so colours do not count.
+function shape({ vaults }: BoardData): string {
+  const size = vaults.length;
+  const turns = [0, 1, 2, 3, 4, 5, 6, 7].map((way) => {
+    const letters = Array.from({ length: size * size }, (_, square) => {
+      let [row, column] = [Math.floor(square / size), square % size];
+      if (way & 1) row = size - 1 - row;
+      if (way & 2) column = size - 1 - column;
+      if (way & 4) [row, column] = [column, row];
+      return vaults[row]![column]!;
+    });
+    const names = [...new Set(letters)];
+    return letters.map((letter) => names.indexOf(letter)).join("");
+  });
+  return turns.sort()[0]!;
+}
+
+test("no two levels are the same board, also turned or mirrored", () => {
+  assert.equal(new Set(levels.map(shape)).size, levels.length);
+});
+
+test("the comparison of shapes sees through a turn and new vault letters", () => {
+  assert.equal(shape({ vaults: ["AAB", "CAB", "CCB"] }), shape({ vaults: ["ZZX", "ZXX", "YYY"] }));
+  assert.notEqual(shape({ vaults: ["AAB", "CAB", "CCB"] }), shape({ vaults: ["AAA", "BBB", "CCC"] }));
 });

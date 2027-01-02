@@ -4,7 +4,8 @@ import { conflicts } from "../src/rules/solver.ts";
 
 const POINTS = { single: 1, line: 3, blocked: 6 };
 type Kind = keyof typeof POINTS;
-export type Rating = { steps: Record<Kind, number>; points: number; hardest: 1 | 2 | 3; smallestVault: number };
+// tightness, from 0 to 1, is higher when fewer of the harder steps were open at the same time. It only breaks ties.
+export type Rating = { steps: Record<Kind, number>; points: number; tightness: number; hardest: 1 | 2 | 3; smallestVault: number };
 
 // null when these steps cannot finish the board; such a board is not used.
 export function rate(board: Board): Rating | null {
@@ -33,35 +34,46 @@ export function rate(board: Board): Rating | null {
     return true;
   }
 
-  // A vault that fits in one row or column, or the other way round: the rest of that line is crossed off.
-  function line(): boolean {
+  // A vault that fits in one row or column, or the other way round: the rest of that line can be crossed off.
+  function lines(): number[][] {
+    const found = new Map<string, number[]>();
     for (const [from, to] of [[vaults, rows], [vaults, columns], [rows, vaults], [columns, vaults]] as const) {
       for (const unit of from) {
         const squares = left(unit);
         if (!unsolved(unit) || squares.length === 0) continue;
         const holder = to.find((other) => squares.every((s) => other.includes(s)));
-        if (holder && crossOff(left(holder).filter((s) => !unit.includes(s)))) return true;
+        const rest = holder ? left(holder).filter((s) => !unit.includes(s)) : [];
+        if (rest.length > 0) found.set(String(rest), rest);
       }
     }
-    return false;
+    return [...found.values()];
   }
 
-  // A gem here would leave a vault, row or column without a square.
-  function blocked(): boolean {
-    const square = [...open].find((s) =>
-      units.some((u) => unsolved(u) && !u.includes(s) && left(u).length > 0 && left(u).every((o) => conflicts(board, s, o))));
-    return square !== undefined && crossOff([square]);
+  // A gem on one of these would leave a vault, row or column without a square.
+  function blockers(): number[][] {
+    return [...open]
+      .filter((s) => units.some((u) => unsolved(u) && !u.includes(s) && left(u).length > 0 && left(u).every((o) => conflicts(board, s, o))))
+      .map((s) => [s]);
   }
 
-  const solvers = { single, line, blocked };
+  let choices = 0;
+  function crossFirst(found: number[][]): boolean {
+    if (found.length === 0) return false;
+    choices += 1 / found.length;
+    return crossOff(found[0]!);
+  }
+
+  const solvers = { single, line: () => crossFirst(lines()), blocked: () => crossFirst(blockers()) };
   const steps = { single: 0, line: 0, blocked: 0 };
   while (gems.size < size) {
     const kind = (Object.keys(solvers) as Kind[]).find((k) => solvers[k]());
     if (!kind) return null;
     steps[kind]++;
   }
+  const harder = steps.line + steps.blocked;
   return {
     steps,
+    tightness: harder ? choices / harder : 0,
     points: steps.single * POINTS.single + steps.line * POINTS.line + steps.blocked * POINTS.blocked,
     hardest: steps.blocked ? 3 : steps.line ? 2 : 1,
     smallestVault: Math.min(...vaults.map((v) => v.length)),
