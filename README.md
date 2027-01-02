@@ -42,7 +42,7 @@ On a Mac, run `npm ci --ignore-scripts` inside that container first, because the
 
 The game keeps your level, language and sound choice on your device and sends nothing. In a Safari browser tab, iPhone or Mac may delete them after seven days of Safari use without a visit, so you may start again at level 1. Added to the Home Screen, the app is exempt from that rule ([accepted 3 January 2027](https://claude.ai/code/project/chan_01LWPfPUtpSw2Tb6rvsyY9Br?thread=cmsg_01LWPfPUtpSw2Tb6rvsyY9BrTtMGMjB9j9p1BV6TV5Jo7X)). Any browser may also delete them when the device runs short of space or when you clear website data, Home Screen app included, and the offline copy goes with them.
 
-Offline play needs one earlier visit that finished loading while online.
+Offline play needs one earlier visit online that lasted until the offline copy had downloaded. If the game does not open offline, open it online again.
 
 ## Secrets
 

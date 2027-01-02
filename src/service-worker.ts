@@ -6,14 +6,15 @@ const VERSION = "unbuilt";
 const FILES: [file: string, hash: string][] = [];
 
 interface Lifecycle extends Event { waitUntil(done: Promise<unknown>): void }
+interface Message extends Lifecycle { source: { id: string } | null }
 interface Fetching extends Event { request: Request; respondWith(response: Promise<Response>): void }
 const worker = globalThis as unknown as {
   registration: { scope: string };
   skipWaiting(): Promise<void>;
-  clients: { matchAll(options: { type: "window"; includeUncontrolled: true }): Promise<{ url: string }[]> };
+  clients: { matchAll(options: { type: "window"; includeUncontrolled: true }): Promise<{ id: string; url: string }[]> };
   addEventListener(type: "install" | "activate", listener: (event: Lifecycle) => void): void;
   addEventListener(type: "fetch", listener: (event: Fetching) => void): void;
-  addEventListener(type: "message", listener: (event: Lifecycle) => void): void;
+  addEventListener(type: "message", listener: (event: Message) => void): void;
 };
 
 const scope = new URL(worker.registration.scope);
@@ -53,7 +54,9 @@ worker.addEventListener("install", (event) => {
 worker.addEventListener("message", (event) => {
   event.waitUntil((async () => {
     const pages = await worker.clients.matchAll({ type: "window", includeUncontrolled: true });
-    if (pages.filter((page) => urls.includes(plain(page.url))).length === 1) await worker.skipWaiting();
+    const games = pages.filter((page) => urls.includes(plain(page.url)));
+    // The page that asked may be gone by now, and the one counted still loading.
+    if (games.length === 1 && games[0]!.id === event.source?.id) await worker.skipWaiting();
   })());
 });
 
