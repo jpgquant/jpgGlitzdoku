@@ -1,6 +1,6 @@
 # Glitzdoku
 
-A gem logic puzzle for phone and computer, in English and German. Place one gem in every coloured vault, one in every row and one in every column, and no two gems may touch. No ads, no sign-in. It is not built yet and cannot be played. Vision: [docs/ProjectVision.md](docs/ProjectVision.md). Roadmap: [docs/Roadmap.md](docs/Roadmap.md).
+A gem logic puzzle for phone and computer, in English and German. Place one gem in every coloured vault, one in every row and one in every column, and no two gems may touch. No ads, no sign-in. The board can be played in a build on your own computer; it is not online yet. Vision: [docs/ProjectVision.md](docs/ProjectVision.md). Roadmap: [docs/Roadmap.md](docs/Roadmap.md).
 
 It will open at `glitzdoku.jpgaifactory.com` and can then be added to the Home Screen like an app. It sends nothing about you anywhere.
 

@@ -42,8 +42,8 @@ Done when: Juan has tried a test version on his iPhone and Mac and accepts it on
 | Step | What | Status | Who |
 |---|---|---|---|
 | S1.1 | The rules, the board and the proof that it has one solution, all tested without a screen | ✅ verified ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)) | Claude |
-| S1.2 | The screen: coloured vaults, marking, placing gems, hearts, win and lose, all in both languages | ⏭️ | Claude |
-| S1.3 | Home Screen install and offline play | ⏳ | Claude |
+| S1.2 | The screen: coloured vaults, marking, placing gems, hearts, win and lose, all in both languages | ✅ verified ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)) | Claude |
+| S1.3 | Home Screen install and offline play | ⏭️ | Claude |
 | S1.4 | Put a test version online at `/test` | ⏳ | Claude, covered by Juan's go |
 | S1.5 | Try it on both devices and accept S1 | ⏳ | Juan, about 10 minutes |
 

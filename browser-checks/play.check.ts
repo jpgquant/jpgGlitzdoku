@@ -1,0 +1,209 @@
+// Plays the built game in Chromium and in WebKit: taps, drags, gems, hearts, win, loss and both languages.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { board as data } from "../src/boards/board-1.ts";
+import { parseBoard } from "../src/rules/board.ts";
+import { findSolutions } from "../src/rules/solver.ts";
+import { de } from "../src/texts/de.ts";
+import { en } from "../src/texts/en.ts";
+import { serve } from "./serve.ts";
+
+const board = parseBoard(data);
+const solution = findSolutions(board)[0]!;
+const wrong = [...board.vaultOf.keys()].filter((square) => !solution.includes(square));
+const SHOTS = process.env.SHOTS;
+const PHONE = devices["iPhone 15"];
+
+let site: Awaited<ReturnType<typeof serve>>;
+before(async () => { site = await serve(); });
+after(() => site.close());
+
+async function centre(page: Page, square: number): Promise<{ x: number; y: number }> {
+  const box = (await page.locator(`[data-square="${square}"]`).boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+async function tap(page: Page, square: number, touch: boolean): Promise<void> {
+  const { x, y } = await centre(page, square);
+  if (touch) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+}
+
+async function place(page: Page, square: number, touch: boolean): Promise<void> {
+  await tap(page, square, touch);
+  await tap(page, square, touch);
+}
+
+const state = (page: Page, square: number) => page.locator(`[data-square="${square}"]`).getAttribute("data-state");
+const states = (page: Page, squares: number[]) => Promise.all(squares.map((square) => state(page, square)));
+const heartsLeft = (page: Page) => page.locator(".heart:not(.lost)").count();
+// Longer than the time in which a second tap counts as a double tap.
+const pause = (page: Page) => page.waitForTimeout(450);
+
+async function open(browser: Browser, options: BrowserContextOptions, errors: string[]): Promise<Page> {
+  const page = await (await browser.newContext(options)).newPage();
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  await page.goto(site.url, { waitUntil: "networkidle" });
+  return page;
+}
+
+for (const [name, engine] of Object.entries({ chromium, webkit })) {
+  async function run(options: BrowserContextOptions, check: (page: Page, browser: Browser) => Promise<void>) {
+    const browser = await engine.launch();
+    const errors: string[] = [];
+    try {
+      await check(await open(browser, options, errors), browser);
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  }
+
+  for (const [size, device, touch] of [["desktop", {}, false], ["iPhone", PHONE, true]] as const) {
+    test(`${name}, ${size}: tap marks and unmarks, double tap places, the board is won and replayed`, () =>
+      run(device, async (page) => {
+        const first = wrong[0]!;
+        await tap(page, first, touch);
+        assert.equal(await state(page, first), "marked");
+        await pause(page);
+        await tap(page, first, touch);
+        assert.equal(await state(page, first), "empty");
+        for (const gem of solution) await place(page, gem, touch);
+        // The box is still fading in, so its button must not take a tap yet.
+        assert.equal(await page.locator(".again").isVisible(), false);
+        await page.locator(".again").waitFor({ state: "visible" });
+        assert.deepEqual(await states(page, solution), solution.map(() => "gem"));
+        assert.equal(await page.locator(".vault-map.filled").count(), board.size);
+        assert.equal(await page.locator(".result-title").textContent(), en.wonTitle);
+        await page.locator(".again").click();
+        assert.equal(await page.locator(".result").isVisible(), false);
+        assert.equal(await page.locator('.square:not([data-state="empty"])').count(), 0);
+      }));
+
+    test(`${name}, ${size}: three wrong gems cost three hearts and the game restarts`, () =>
+      run(device, async (page) => {
+        for (const [i, square] of wrong.slice(0, 3).entries()) {
+          await place(page, square, touch);
+          assert.equal(await state(page, square), "wrong");
+          assert.equal(await heartsLeft(page), 2 - i);
+        }
+        assert.equal(await page.locator(".result-title").textContent(), en.lostTitle);
+        await page.locator(".again").click();
+        assert.equal(await heartsLeft(page), 3);
+        assert.equal(await state(page, wrong[0]!), "empty");
+      }));
+  }
+
+  test(`${name}: a thick line separates two vaults, and only two vaults`, () =>
+    run(PHONE, async (page) => {
+      const line = (square: number, side: "right" | "bottom") =>
+        page.locator(`[data-square="${square}"]`).evaluate(
+          (node, property) => parseFloat(getComputedStyle(node).getPropertyValue(property)), `border-${side}-width`);
+      for (const [side, step] of [["right", 1], ["bottom", board.size]] as const) {
+        const inside = [...board.vaultOf.keys()].filter((square) =>
+          side === "right" ? square % board.size < board.size - 1 : square < board.size * (board.size - 1));
+        const apart = inside.find((square) => board.vaultOf[square] !== board.vaultOf[square + step])!;
+        const together = inside.find((square) => board.vaultOf[square] === board.vaultOf[square + step])!;
+        const [thick, thin] = [await line(apart, side), await line(together, side)];
+        assert.ok(thick >= 2 * thin, `${side}: ${thick} between vaults, ${thin} inside one`);
+      }
+    }));
+
+  test(`${name}: a mouse drag marks one line and never unmarks`, () =>
+    run({}, async (page) => {
+      await tap(page, 22, false);
+      await pause(page);
+      const from = await centre(page, 20);
+      const to = await centre(page, 35);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 40, from.y);
+      await page.mouse.move(to.x, to.y, { steps: 3 });
+      await page.mouse.up();
+      assert.deepEqual(await states(page, [20, 21, 22, 23, 24, 25]), Array(6).fill("marked"));
+      assert.deepEqual(await states(page, [26, 30, 35]), Array(3).fill("empty"));
+    }));
+
+  test(`${name}: the language follows the device, switches and is kept after a reload`, () =>
+    run({ ...PHONE, locale: "de-DE" }, async (page) => {
+      assert.equal(await page.locator(".rule").first().textContent(), de.ruleVaults);
+      assert.equal(await page.locator("html").getAttribute("lang"), "de");
+      await page.locator(".language").click();
+      assert.equal(await page.locator(".rule").first().textContent(), en.ruleVaults);
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await page.locator(".rule").first().textContent(), en.ruleVaults);
+    }));
+
+  test(`${name}: blocked storage does not stop the game`, () =>
+    run(PHONE, async (page) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } });
+      });
+      await page.reload({ waitUntil: "networkidle" });
+      await page.locator(".language").click();
+      assert.equal(await page.locator(".rule").first().textContent(), de.ruleVaults);
+      await tap(page, 0, true);
+      assert.equal(await state(page, 0), "marked");
+    }));
+
+  test(`${name}: at 320 points wide the page fits, in both languages`, () =>
+    run({ ...PHONE, viewport: { width: 320, height: 568 } }, async (page) => {
+      for (let language = 0; language < 2; language++) {
+        const width = await page.evaluate(() => document.documentElement.scrollWidth);
+        assert.ok(width <= 320, `the page is ${width} points wide`);
+        const grid = (await page.locator(".board").boundingBox())!;
+        assert.ok(Math.abs(grid.width - grid.height) < 1, `the board is not square: ${grid.width} x ${grid.height}`);
+        await page.locator(".language").click();
+      }
+    }));
+
+  // No error check here: WebKit's screenshot adds its own style, which the page's security rule rightly refuses.
+  if (SHOTS) test(`${name}: screenshots for the pull request`, async () => {
+    const browser = await engine.launch();
+    try {
+      for (const locale of ["en-NZ", "de-DE"]) {
+        const page = await open(browser, { ...PHONE, locale }, []);
+        const file = (screen: string) => `${SHOTS}/${name}-${locale.slice(0, 2)}-${screen}.png`;
+        for (const gem of solution.slice(0, 3)) await place(page, gem, true);
+        await place(page, wrong[0]!, true);
+        await tap(page, wrong[5]!, true);
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: file("playing") });
+        for (const gem of solution.slice(3)) await place(page, gem, true);
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: file("won") });
+        await page.locator(".again").click();
+        for (const square of wrong.slice(0, 3)) await place(page, square, true);
+        await page.waitForTimeout(1200);
+        await page.screenshot({ path: file("lost") });
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+}
+
+// WebKit offers no way to send a finger drag, so the real touch drag is checked in Chromium only.
+test("chromium, iPhone: a finger drag marks a column and the page does not scroll", async () => {
+  const browser = await chromium.launch();
+  try {
+    const errors: string[] = [];
+    const page = await open(browser, { ...PHONE, viewport: { width: 393, height: 500 } }, errors);
+    const touch = await page.context().newCDPSession(page);
+    const from = await centre(page, 3);
+    const to = await centre(page, 53);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+    for (let step = 1; step <= 6; step++) {
+      const point = { x: from.x, y: from.y + ((to.y - from.y) * step) / 6 };
+      await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] });
+    }
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    assert.deepEqual(await states(page, [3, 13, 23, 33, 43, 53]), Array(6).fill("marked"));
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
