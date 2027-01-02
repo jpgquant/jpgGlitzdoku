@@ -8,7 +8,7 @@ On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes
 
 ## Phase
 
-S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is next.
+S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is being built ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)).
 
 ## Priorities
 
@@ -55,4 +55,4 @@ None.
 
 ## Next action
 
-Start S2.6, sound, in a new thread.
+Build S2.6, sound ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)).
