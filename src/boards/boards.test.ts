@@ -79,8 +79,8 @@ test("on solving orders not used for sorting, no level is over 3% easier than th
   }
 });
 
-test("levels 1 to 10 never need the hardest kind of step", () => {
-  assert.ok(ratings.slice(0, 10).every((rating) => rating.hardest < 3));
+test("levels 1 to 10 never need the hardest kind of step, which first appears at level 11", () => {
+  assert.equal(ratings.findIndex((rating) => rating.hardest === 3) + 1, 11);
 });
 
 test("level 1 scores at least what Juan's request for a harder start set", () => {
