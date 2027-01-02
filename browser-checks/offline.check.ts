@@ -259,7 +259,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       }
     })));
 
-  test(`${name}: only the page that is counted can bring a new version in`, () =>
+  test(`${name}: a page that asked and has gone does not bring a new version in`, () =>
     withPage((first) => inFolder(async (folder) => {
       const site = await serve("/test/", folder);
       try {
@@ -270,18 +270,25 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         await visit(second, site.url);
         const before = await cacheNames(first);
         change(folder, "Changed");
+        // The next version counts the pages a second after it is asked, so the one that asks can be gone by then.
+        const worker = join(folder, "service-worker.js");
+        const code = readFileSync(worker, "utf8");
+        assert.ok(code.includes("const pages ="), "the worker no longer counts its pages this way");
+        writeFileSync(worker, code.replace("const pages =", "await new Promise((done) => setTimeout(done, 1000));\n        const pages ="));
+        stamp(folder);
         await second.reload({ waitUntil: "load" });
         await waiting(first);
+        await first.waitForTimeout(1500);
+        await second.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting!.postMessage("take over"));
         await second.close();
-        // A page that is not the game stands for one that asked and then went: the game page left may still be loading.
-        const other = await first.context().newPage();
-        await other.goto(`${site.url}no-game-here`);
-        await other.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting!.postMessage("take over"));
-        await other.waitForTimeout(1000);
+        // By now the one page left is the only one counted, but it is not the one that asked.
+        await first.waitForTimeout(2000);
         await waiting(first);
-        assert.ok((await cacheNames(first)).includes(before[0]!), "another page brought the new version in");
+        assert.ok((await cacheNames(first)).includes(before[0]!), "a page that had gone brought the new version in");
         await first.reload({ waitUntil: "load" });
         await replaced(first, before[0]!);
+        await first.reload({ waitUntil: "load" });
+        assert.equal(await heading(first), "Changed");
       } finally {
         site.close();
       }

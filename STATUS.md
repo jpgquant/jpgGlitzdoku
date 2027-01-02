@@ -4,15 +4,15 @@ Updated 2027-01-03 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels and sound are made. The outside review said "not ready yet"; its fixes are in. Its re-check found a fault in how updates arrive; that is fixed too, and a second re-check is next.
+On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels and sound are made. The outside review said "not ready yet"; its fixes are in. Two re-checks found faults in how updates arrive; those are fixed too. Next is the release step.
 
 ## Phase
 
-S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is done ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)). S2.2, the review and its fixes, is running ([#37](https://github.com/jpgquant/jpgGlitzdoku/issues/37)).
+S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is done ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)). S2.2, the review and its fixes, is done ([#37](https://github.com/jpgquant/jpgGlitzdoku/issues/37)). S2.3, the release, is next ([#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39)); it starts when Juan says so.
 
 ## Priorities
 
-- S2.2: the second ChatGPT re-check.
+- S2.3: release checks, then version 1 on the main address with Juan's yes.
 
 ## Milestones
 
@@ -38,6 +38,7 @@ S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is do
 - 3 Jan: ChatGPT review done and sorted ([triage](reviews/s2-2027-01-03/triage.md)); fixes for the offline copy, a second tab, the rule texts and three smaller points (S2.2).
 - 3 Jan: the 100 levels sorted again within each size by an average over many solving orders; Juan chose to keep them (S2.2).
 - 3 Jan: after ChatGPT's re-checks, a game still loading when an update arrives keeps to one version, and a tab that is behind writes nothing (S2.2).
+- 3 Jan: the review step is finished; Juan accepted one very small update gap (S2.2).
 - 3 Jan: Juan accepted that a Safari tab may forget the level, kept "next level" instead of replay, and accepted no keyboard or screen reader play.
 - S2 release: 8 Jan (day 7) at the latest.
 
@@ -48,7 +49,7 @@ None.
 ## Risks
 
 - The cloud is not an iPhone: sound, Home Screen install, offline play and the block on double-tap zoom are proven only on Juan's devices. He tried the test version in S1 and named no faults.
-- A new version is fetched on one start and shown on a later one. With the game open twice, it waits until both are closed. A copy installed before 3 Jan must be closed fully once. Updates are not yet tried on a real iPhone.
+- A new version is fetched on one start and shown on a later one. With the game open twice, it waits until both are closed. A copy installed before 3 Jan must be closed fully once. Updates are not yet tried on a real iPhone, and a second window opening at the exact moment of an update is not covered.
 - Tests prove each level can be solved without guessing; how hard they feel is known when Juan plays them.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. Juan reported no mistaps in S1, so version 1 keeps them.
 - 100 levels and sound leave less spare time before 8 Jan. Many neighbouring levels have the same score and differ only by a fine measure, so they may feel the same.
@@ -57,8 +58,8 @@ None.
 
 ## Decisions needing Juan
 
-- Later: paste one more ChatGPT prompt (the re-check), try the final test version, then yes to the release.
+- Later: say when S2.3 starts, try the final test version, then yes to the release.
 
 ## Next action
 
-The second ChatGPT re-check, then S2.3.
+S2.3, the release, when Juan says so ([#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39)).
