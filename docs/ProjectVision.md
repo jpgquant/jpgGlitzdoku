@@ -2,7 +2,7 @@
 
 One page, plain words. Juan approved it on 1 Jan 2027. Change it only with his approval, and date each change.
 
-Changed 2 Jan 2027 (Juan): [#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19) levels; [#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21) harder start, no way back; [#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23) crossing off; [#30](https://github.com/jpgquant/jpgGlitzdoku/issues/30) levels.
+Changed 2 Jan 2027 (Juan): [#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19), [#30](https://github.com/jpgquant/jpgGlitzdoku/issues/30) levels; [#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21) harder start, no way back; [#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23) crossing off; [#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33) sound.
 
 ## Problem
 
@@ -19,7 +19,7 @@ The board is a square grid split into coloured vaults. The player places exactly
 - **Marking:** tap a square to mark it as empty, or drag across a row or column to mark many at once. Double-tap places a gem. A right gem crosses off its row, column and neighbours only.
 - **Wrong gem:** any gem that is not part of the one solution counts as wrong, even if it breaks no visible rule yet. The square flashes, a heart goes, and the square stays marked.
 - **Always visible:** the three rules, the hearts, and a row showing which vaults already have their gem.
-- **Feedback:** a short animation when a gem is right.
+- **Feedback:** a short animation when a gem is right. Sounds, with an off button.
 - **Languages:** English and German. The game starts in the device's language, or English if that is neither, and a button switches between the two.
 - **Look:** dark background, gems in bordered vaults (chosen by Juan, 1 Jan 2027).
 
@@ -51,7 +51,7 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 
 ## Out of scope for version 1
 
-- More than 100 levels, daily puzzles, a board maker, scores, hints, helper buttons, timers and sound.
+- More than 100 levels, daily puzzles, a board maker, scores, hints, helper buttons, timers and music.
 - Leaderboards, accounts, a saved half-finished board, or any data about players.
 - App Store or Google Play versions, and testing on Android.
 - Ads, payments and promotion.

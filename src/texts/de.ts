@@ -24,6 +24,7 @@ export const de: Texts = {
   lostTitle: "Keine Herzen mehr",
   lostText: "Die Tresore bleiben diesmal zu.",
   restart: "Neu starten",
+  sound: "Ton",
   switchTo: "English",
   switchLabel: "Switch to English",
 };
