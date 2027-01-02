@@ -4,15 +4,15 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan started the build on 2 Jan. The rules, the first board and the screen are done; install and offline play are next.
+On track: Juan started the build on 2 Jan. The rules, the first board, the screen, install and offline play are done; the test version is next.
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)) and S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)); S1.3 is next.
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)); S1.4 is next.
 
 ## Priorities
 
-- S1.3, Home Screen install and offline play, in its own thread.
+- S1.4, the test version at `/test`, in its own thread.
 
 ## Milestones
 
@@ -23,6 +23,7 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)).
 - 2 Jan: S1 issue opened; the 7 days started.
 - 2 Jan: rules, first board and one-solution proof (S1.1).
 - 2 Jan: the screen, in English and German (S1.2).
+- 2 Jan: Home Screen install and offline play (S1.3).
 - S1 test version for Juan: 5 Jan (day 4).
 - S2 release: 8 Jan (day 7) at the latest.
 
@@ -33,7 +34,7 @@ None.
 ## Risks
 
 - The cloud is not an iPhone: Home Screen install and offline play are proven only when Juan tries the test version.
-- An installed app can keep showing an old version, so updating the stored copy needs its own test.
+- An installed app shows a new version only on the second start after it is published.
 - Only a one-off script showed that the board can be solved without guessing; how hard it feels is known when Juan plays it.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. If Juan mistaps, the squares or the board size change in S2.1.
 - Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviews the game before the release.
@@ -44,4 +45,4 @@ None.
 
 ## Next action
 
-The builder starts S1.3, Home Screen install and offline play.
+The builder starts S1.4, the test version at `/test`.
