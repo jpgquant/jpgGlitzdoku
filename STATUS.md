@@ -4,11 +4,11 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan started the build on 2 Jan. The [test version](https://glitzdoku.jpgaifactory.com/test/) is online; Juan's try on iPhone and Mac is next.
+On track: Juan started the build on 2 Jan. After a first look, version 1 gets 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)); they go to the test version, and his try on iPhone and Mac is next.
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)), and S1.4, the test version ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)); S1.5 is next.
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)), and S1.4, the test version ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)). S1.6, ten levels, is done ([#20](https://github.com/jpgquant/jpgGlitzdoku/pull/20)); S1.5 is next.
 
 ## Priorities
 
@@ -26,6 +26,7 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)).
 - 2 Jan: Home Screen install and offline play (S1.3).
 - 2 Jan: test version online at `/test` (S1.4); the main address keeps the holding page.
 - 2 Jan: a picture for each of the three rules, asked for by Juan on first look.
+- 2 Jan: ten levels, easy to hard, and the level reached is remembered (S1.6).
 - S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers
@@ -36,7 +37,7 @@ None.
 
 - The cloud is not an iPhone: Home Screen install and offline play are proven only when Juan tries the test version.
 - An installed app shows a new version only on the second start after it is published.
-- Only a one-off script showed that the board can be solved without guessing; how hard it feels is known when Juan plays it.
+- Tests prove each level can be solved without guessing and scores harder than the one before; how hard they feel is known when Juan plays them.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. If Juan mistaps, the squares or the board size change in S2.1.
 - Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviews the game before the release.
 
@@ -47,4 +48,4 @@ None.
 
 ## Next action
 
-Juan tries the test version (S1.5).
+Put the ten levels on `/test`, then Juan tries the test version (S1.5).

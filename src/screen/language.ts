@@ -1,7 +1,7 @@
 import { folderOf } from "./folder.ts";
 
 export type Language = "en" | "de";
-type Store = () => Pick<Storage, "getItem" | "setItem">;
+export type Store = () => Pick<Storage, "getItem" | "setItem">;
 
 export function storageKey(path: string): string {
   return `glitzdoku:${folderOf(path)}:language`;

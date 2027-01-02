@@ -6,14 +6,14 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { chromium, devices, webkit, type Browser, type Page } from "playwright";
 import { stamp } from "../scripts/stamp.ts";
-import { board as data } from "../src/boards/board-1.ts";
+import { levels } from "../src/boards/levels.ts";
 import { parseBoard } from "../src/rules/board.ts";
 import { findSolutions } from "../src/rules/solver.ts";
 import { en } from "../src/texts/en.ts";
 import { serve } from "./serve.ts";
 
 const DIST = join(import.meta.dirname, "..", "dist");
-const solution = findSolutions(parseBoard(data))[0]!;
+const solution = findSolutions(parseBoard(levels[0]!))[0]!;
 
 const cacheNames = (page: Page) => page.evaluate(async () => (await caches.keys()).sort());
 const heading = (page: Page) => page.locator("h1").textContent();
@@ -82,6 +82,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await assert.rejects(fetch(site.url), "the server is still answering");
       await page.reload({ waitUntil: "load" });
       await solve(page);
+      await page.reload({ waitUntil: "load" });
+      assert.equal(await page.locator(".level-name").textContent(), "Level 2", "the level reached is not kept");
       const head = await page.evaluate(() => Promise.all(
         [...document.querySelectorAll<HTMLLinkElement>("link[rel=manifest], link[rel=apple-touch-icon]")]
           .map(async (link) => (await caches.match(link.href)) !== undefined)));
@@ -95,12 +97,14 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         await visit(page, site.url);
         const before = await cacheNames(page);
         assert.equal(before.length, 1);
+        await solve(page);
         change(folder, "Changed");
         // The first start still shows the stored copy, and fetches the new one behind it.
         await page.reload({ waitUntil: "load" });
         await replaced(page, before[0]!);
         await page.reload({ waitUntil: "load" });
         assert.equal(await heading(page), "Changed");
+        assert.equal(await page.locator(".level-name").textContent(), "Level 2", "an update lost the level reached");
         site.close();
         await page.reload({ waitUntil: "load" });
         assert.equal(await heading(page), "Changed");

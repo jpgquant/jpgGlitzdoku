@@ -2,6 +2,8 @@
 
 One page, plain words. Juan approved it on 1 Jan 2027. Change it only with his approval, and date each change.
 
+Changed 2 Jan 2027 (Juan): 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)).
+
 ## Problem
 
 Juan wants his own version of a kind of logic puzzle he enjoys: on his own website, free, with no ads and no account. He also wants another small product to practise the factory on. It does not fill a gap in the market, and he chose it knowing that.
@@ -30,14 +32,15 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 - [ ] The game opens at its web address on Juan's iPhone and Mac, with no sign-in, no ads and no tracking.
 - [ ] It installs on the iPhone Home Screen and opens full screen from its own icon.
 - [ ] After the first visit, it opens and can be solved with the iPhone in aeroplane mode.
-- [ ] It has one 10 x 10 board, and a computer check proves the board has exactly one solution.
-- [ ] The board is stored as data, separate from the game. A test loads a second board of a different size without any change to the game's code.
+- [ ] It has 10 levels, 5 x 5 to 10 x 10. A computer check proves each has one solution, needs no guessing and is harder than the last.
+- [ ] The game remembers the level reached, only on the device.
+- [ ] Each board is stored as data, separate from the game. A test loads a second board of a different size without any change to the game's code.
 - [ ] Tests cover every rule: row, column, vault and touching, including diagonally.
 - [ ] The player can mark one square with a tap or several with one drag, and can tell vaults apart without relying on colour.
 - [ ] A wrong gem costs one heart and leaves the square marked. Losing the third ends the game and offers a restart.
 - [ ] Placing the last gem shows a win message and offers a replay.
 - [ ] All text exists in English and German, the button switches between them, and the choice is kept after a reload. A test fails if any text is missing in either language.
-- [ ] Juan solves the board once on each device, one in English and one in German, and accepts the wording of both.
+- [ ] Juan solves levels 1 to 5 on his iPhone and one level on his Mac, one device in English and one in German, and accepts the wording of both.
 
 ### The factory test (D-026)
 
@@ -48,8 +51,8 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 
 ## Out of scope for version 1
 
-- More boards, daily puzzles, a board maker, scores, hints, helper buttons, timers and sound.
-- Leaderboards, accounts, saved progress, or any data about players.
+- More than 10 levels, daily puzzles, a board maker, scores, hints, helper buttons, timers and sound.
+- Leaderboards, accounts, a saved half-finished board, or any data about players.
 - App Store or Google Play versions, and testing on Android.
 - Ads, payments and promotion.
 - Changes to other pages of Juan's website.
@@ -57,5 +60,5 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 
 ## Accepted limits
 
-- A fixed puzzle is solved once. Version 1 tests the factory and the phone install; S3 decides whether more boards follow.
+- A fixed level is solved once. Version 1 tests the factory and the phone install; S3 decides whether more boards follow.
 - Claude writes the German and Juan approves the wording.

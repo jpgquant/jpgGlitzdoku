@@ -2,15 +2,18 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright";
-import { board as data } from "../src/boards/board-1.ts";
+import { levels } from "../src/boards/levels.ts";
 import { parseBoard } from "../src/rules/board.ts";
 import { findSolutions } from "../src/rules/solver.ts";
 import { de } from "../src/texts/de.ts";
 import { en } from "../src/texts/en.ts";
 import { serve } from "./serve.ts";
 
-const board = parseBoard(data);
+// Most checks play the last level, a 10 x 10 board, as if it had been reached.
+const board = parseBoard(levels.at(-1)!);
 const solution = findSolutions(board)[0]!;
+const solutionOf = (level: number) => findSolutions(parseBoard(levels[level - 1]!))[0]!;
+const LEVEL_KEY = "glitzdoku:/test/:level";
 const wrong = [...board.vaultOf.keys()].filter((square) => !solution.includes(square));
 const SHOTS = process.env.SHOTS;
 const PHONE = devices["iPhone 15"];
@@ -41,8 +44,14 @@ const heartsLeft = (page: Page) => page.locator(".heart:not(.lost)").count();
 // Longer than the time in which a second tap counts as a double tap.
 const pause = (page: Page) => page.waitForTimeout(450);
 
-async function open(browser: Browser, options: BrowserContextOptions, errors: string[]): Promise<Page> {
+async function open(
+  browser: Browser, options: BrowserContextOptions, errors: string[], stored: string | null = String(levels.length),
+): Promise<Page> {
   const page = await (await browser.newContext(options)).newPage();
+  // Only when nothing is stored yet, so that a reload keeps what the game itself saved.
+  if (stored !== null) await page.addInitScript(([key, value]) => {
+    if (localStorage.getItem(key!) === null) localStorage.setItem(key!, value!);
+  }, [LEVEL_KEY, stored]);
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   await page.goto(site.url, { waitUntil: "networkidle" });
@@ -50,11 +59,13 @@ async function open(browser: Browser, options: BrowserContextOptions, errors: st
 }
 
 for (const [name, engine] of Object.entries({ chromium, webkit })) {
-  async function run(options: BrowserContextOptions, check: (page: Page, browser: Browser) => Promise<void>) {
+  async function run(
+    options: BrowserContextOptions, check: (page: Page, browser: Browser) => Promise<void>, stored?: string | null,
+  ) {
     const browser = await engine.launch();
     const errors: string[] = [];
     try {
-      await check(await open(browser, options, errors), browser);
+      await check(await open(browser, options, errors, stored), browser);
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
@@ -124,6 +135,58 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         assert.equal(await state(page, wrong[0]!), "empty");
       }));
   }
+
+  test(`${name}: a win leads to the next level, which is kept after a reload`, () =>
+    run(PHONE, async (page) => {
+      const squares = () => page.locator(".square").count();
+      const title = () => page.locator(".level-name").textContent();
+      const back = page.locator(".previous");
+      const forward = page.locator(".following");
+      assert.equal(await title(), "Level 1");
+      assert.equal(await squares(), 25);
+      assert.deepEqual([await back.isDisabled(), await forward.isDisabled()], [true, true]);
+      for (const gem of solutionOf(1)) await place(page, gem, true);
+      await page.locator(".again").waitFor({ state: "visible" });
+      assert.equal(await page.locator(".again").textContent(), en.next);
+      await page.locator(".again").tap();
+      assert.equal(await title(), "Level 2");
+      assert.equal(await squares(), 36);
+      assert.equal(await page.locator(".vault-map").count(), 6);
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await title(), "Level 2");
+      await back.tap();
+      assert.equal(await title(), "Level 1");
+      assert.equal(await forward.isDisabled(), false);
+      await forward.tap();
+      assert.equal(await title(), "Level 2");
+      assert.equal(await forward.isDisabled(), true);
+      // The gestures must follow the board's new size: square 7 is row 2, column 2 of a 6 x 6 board.
+      await tap(page, 7, true);
+      assert.equal(await state(page, 7), "marked");
+    }, null));
+
+  test(`${name}: after the last level the game says that all are solved`, () =>
+    run(PHONE, async (page) => {
+      for (const gem of solution) await place(page, gem, true);
+      await page.locator(".again").waitFor({ state: "visible" });
+      assert.equal(await page.locator(".result-text").textContent(), en.doneText.replace("{total}", "10"));
+      assert.equal(await page.locator(".again").textContent(), en.replay);
+    }));
+
+  test(`${name}: a stored level that makes no sense starts at level 1`, () =>
+    run(PHONE, async (page) => {
+      assert.equal(await page.locator(".level-name").textContent(), "Level 1");
+      assert.equal(await page.locator(".square").count(), 25);
+    }, "99"));
+
+  test(`${name}: on a small phone the rules stay on the first screen, at level 1 and level 10, in German`, () =>
+    run({ ...PHONE, viewport: { width: 375, height: 553 }, locale: "de-DE" }, async (page) => {
+      const bottom = () => page.locator(".rules").evaluate((rules) => rules.getBoundingClientRect().bottom);
+      assert.ok((await bottom()) <= 553, `level 10: the rules end at ${await bottom()}`);
+      for (let level = 10; level > 1; level--) await page.locator(".previous").tap();
+      assert.equal(await page.locator(".square").count(), 25);
+      assert.ok((await bottom()) <= 553, `level 1: the rules end at ${await bottom()}`);
+    }));
 
   test(`${name}: a thick line separates two vaults, and only two vaults`, () =>
     run(PHONE, async (page) => {
