@@ -93,6 +93,9 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
 
   const row = element("div", "vaults", root);
   row.setAttribute("role", "img");
+  // The row's own label already says this to a screen reader.
+  const vaultCount = element("p", "vault-count", root);
+  vaultCount.setAttribute("aria-hidden", "true");
 
   function drawBoard(): void {
     const { size } = board;
@@ -182,7 +185,9 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     });
     const filled = vaultsWithGem(game);
     maps.forEach((map, vault) => map.classList.toggle("filled", filled[vault]));
-    row.setAttribute("aria-label", fill(texts.vaults, { count: filled.filter(Boolean).length, total: size }));
+    const count = filled.filter(Boolean).length;
+    row.setAttribute("aria-label", fill(texts.vaults, { count, total: size }));
+    vaultCount.textContent = fill(texts.vaultCount, { count, total: size });
     for (const { name, text } of ruleItems) text.textContent = texts[name];
     howTo.textContent = texts.howTo;
     result.hidden = game.status === "playing";

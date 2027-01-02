@@ -7,6 +7,7 @@ export const de: Texts = {
   howTo: "Tippen: markieren. Ziehen: mehrere markieren. Doppelt tippen: Edelstein setzen.",
   hearts: "Übrige Herzen: {count}",
   vaults: "Tresore mit Edelstein: {count} von {total}",
+  vaultCount: "{count} von {total} Tresoren",
   board: "Spielfeld",
   square: "Zeile {row}, Spalte {column}, Tresor {vault}: {state}",
   empty: "leer",

@@ -116,6 +116,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         await page.locator(".again").waitFor({ state: "visible" });
         assert.deepEqual(await states(page, solution), solution.map(() => "gem"));
         assert.equal(await page.locator(".vault-map.filled").count(), board.size);
+        assert.equal(await page.locator(".vault-count").textContent(), `${board.size} of ${board.size} vaults`);
         assert.equal(await page.locator(".result-title").textContent(), en.wonTitle);
         await page.locator(".again").click();
         assert.equal(await page.locator(".result").isVisible(), false);
@@ -151,6 +152,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       await page.locator(".again").tap();
       assert.equal(await title(), "Level 2");
       assert.equal(await page.locator(".vault-map").count(), sizeOf(2));
+      assert.equal(await page.locator(".vault-count").textContent(), `0 of ${sizeOf(2)} vaults`);
       await page.reload({ waitUntil: "networkidle" });
       assert.equal(await title(), "Level 2");
       // The gestures must follow the board's size: the square below the first one.
@@ -268,6 +270,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     run({ ...PHONE, locale: "de-DE" }, async (page) => {
       assert.equal(await page.locator(".rule").first().textContent(), de.ruleVaults);
       assert.equal(await page.locator("html").getAttribute("lang"), "de");
+      assert.equal(await page.locator(".vault-count").textContent(), `0 von ${board.size} Tresoren`);
       await page.locator(".language").click();
       assert.equal(await page.locator(".rule").first().textContent(), en.ruleVaults);
       await page.reload({ waitUntil: "networkidle" });

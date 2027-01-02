@@ -4,15 +4,17 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan started the build on 2 Jan. After a first look, version 1 gets 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)); they go to the test version, and his try on iPhone and Mac is next.
+On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); 100 levels are next, then sound, then the outside review.
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)), and S1.4, the test version ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)). S1.6, ten levels, is done ([#20](https://github.com/jpgquant/jpgGlitzdoku/pull/20)). S1.7, a harder start and no level arrows after Juan's first try ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)), is done. S1.8, a right gem crosses off its row, column and touching squares ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)), is done; S1.5 is under way.
+S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. Next are S2.5, 100 levels, and S2.6, sound.
 
 ## Priorities
 
-- S1.5, Juan tries the test version and accepts S1.
+- S2.5, 100 levels from 5 x 5 to 10 x 10.
+- S2.6, sound.
+- S2.2, the ChatGPT review and fixes for what it finds.
 
 ## Milestones
 
@@ -29,6 +31,9 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)).
 - 2 Jan: ten levels, easy to hard, and the level reached is remembered (S1.6).
 - 2 Jan: harder levels, no level arrows, no double-tap zoom on the board (S1.7).
 - 2 Jan: a right gem crosses off its row, column and touching squares (S1.8).
+- 2 Jan: Juan accepted S1 after trying it on iPhone and Mac, and started S2.
+- 2 Jan: a label says how many vaults hold a gem (S2.1).
+- 2 Jan: Juan added 100 levels and sound to S2, before the ChatGPT review.
 - S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers
@@ -37,17 +42,17 @@ None.
 
 ## Risks
 
-- The cloud is not an iPhone: Home Screen install, offline play and the block on double-tap zoom are proven only when Juan tries the test version.
+- The cloud is not an iPhone: Home Screen install, offline play and the block on double-tap zoom are proven only on Juan's devices. He tried the test version in S1 and named no faults.
 - An installed app shows a new version only on the second start after it is published.
 - Tests prove each level can be solved without guessing and scores harder than the one before; how hard they feel is known when Juan plays them.
-- A 10 x 10 board leaves about 36 points per square on an iPhone. If Juan mistaps, the squares or the board size change in S2.1.
+- A 10 x 10 board leaves about 36 points per square on an iPhone. Juan reported no mistaps in S1, so version 1 keeps them.
+- 100 levels and sound leave less spare time before 8 Jan. Small boards can only get so hard, so some neighbouring levels may feel the same.
 - Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviews the game before the release.
 
 ## Decisions needing Juan
 
-- Now: try the [test version](https://glitzdoku.jpgaifactory.com/test/) on iPhone and Mac, about 10 minutes, and accept S1 or say what to fix.
-- Later: yes to the release.
+- Later: paste one prompt into ChatGPT for the review (S2.2), then yes to the release.
 
 ## Next action
 
-Juan tries the test version (S1.5).
+Start S2.5, the 100 levels, in a new thread.
