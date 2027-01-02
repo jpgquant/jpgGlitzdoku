@@ -4,13 +4,13 @@ Current state, next step and decisions waiting for Juan: [STATUS.md](../STATUS.m
 
 ## How the website is published
 
-`publish` (Actions, Run workflow, from `main`) sets the whole site at once: the root shows a release tag or the holding page, and `/test` shows one commit from `main` or nothing. Juan's go for the build covers runs that change only `/test`; the first release at the root needs his own yes. To take a version offline, run it again without it. Devices that already opened it keep their stored copy and can still play it; ending that needs a published replacement `service-worker.js`.
+`publish` (Actions, Run workflow, from `main`) sets the whole site at once: the root shows a release tag or the holding page, and `/test` shows one commit from `main` or nothing. Juan's go for the build covers runs that change only `/test`; the first release at the root needs his own yes. To take a version offline, run it again without it. Opened copies still play.
 
-The address is set in Settings, Pages, not in a file. It needs one record where the domain is managed: `CNAME`, host `glitzdoku`, answer `jpgquant.github.io`. If the game is ever retired, delete that record before Pages is turned off, so nobody can claim it.
+Settings, Pages holds the address, not a file. It needs one record where the domain is managed: `CNAME`, host `glitzdoku`, answer `jpgquant.github.io`. To retire the game, delete that record before turning Pages off, so nobody claims it.
 
 ## GitHub settings that no file shows
 
-Set by Claude on 1 Jan 2027 with Juan's yes, after reading every file, commit, issue, pull request, comment and run log for secrets, personal details and other games' names. Changing one is red.
+Set by Claude on 1 Jan 2027 with Juan's yes, after checking every file, commit, issue, pull request, comment and run log for secrets, personal details and other games' names. Changing one is red.
 
 - **Public repository.** Merged branches are deleted automatically.
 - **Actions policy** `board and merge-gate events` (Settings, Actions, Policies). GitHub blocks the `pull_request_target` trigger in public repositories. This policy allows it for `board.yml` and `merge-gate.yml` only, which never run a pull request's code. New triggers there need adding to the policy.
