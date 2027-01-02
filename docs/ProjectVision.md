@@ -32,7 +32,7 @@ Version 1 is done when every box is ticked. Each one can be checked on release d
 - [ ] The game opens at its web address on Juan's iPhone and Mac, with no sign-in, no ads and no tracking.
 - [ ] It installs on the iPhone Home Screen and opens full screen from its own icon.
 - [ ] After the first visit, it opens and can be solved with the iPhone in aeroplane mode.
-- [ ] It has 100 levels, 5x5 to 10 x 10, same for all. Tests prove each has one solution, needs no guessing and measures harder than the last.
+- [ ] It has 100 levels, 5x5 to 10x10, same for all. Tests prove each has one solution, needs no guessing and measures harder than the last.
 - [ ] The game remembers the level reached, only on the device.
 - [ ] Each board is stored as data, separate from the game. A test loads a second board of a different size without any change to the game's code.
 - [ ] Tests cover every rule: row, column, vault and touching, including diagonally.
