@@ -2,7 +2,8 @@
 
 // scripts/build.mjs writes both lines, so a changed build is a changed service worker, which browsers then install.
 const VERSION = "unbuilt";
-const FILES: string[] = [];
+// Each file of this version with the SHA-256 of its content.
+const FILES: [file: string, hash: string][] = [];
 
 interface Lifecycle extends Event { waitUntil(done: Promise<unknown>): void }
 interface Fetching extends Event { request: Request; respondWith(response: Promise<Response>): void }
@@ -17,13 +18,24 @@ const scope = new URL(worker.registration.scope);
 // The test version and the released game share one address, so each names its cache after its folder.
 const PREFIX = `glitzdoku:${scope.pathname}:`;
 const CACHE = PREFIX + VERSION;
-const urls = FILES.map((file) => new URL(file, scope).href);
+const urls = FILES.map(([file]) => new URL(file, scope).href);
+
+const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 worker.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // "reload" skips the browser's own short-lived copy, which may still hold the version before.
-    await cache.addAll(urls.map((url) => new Request(url, { cache: "reload" })));
+    // Nothing is stored until every file has proved to be this version's, as a file of another version would stay for
+    // as long as this one. A refused install is tried again at a later visit.
+    const files = await Promise.all(FILES.map(async ([, hash], index) => {
+      const url = urls[index]!;
+      // "reload" skips the browser's own short-lived copy, which may still hold the version before.
+      const response = await fetch(url, { cache: "reload" });
+      const got = hex(await crypto.subtle.digest("SHA-256", await response.clone().arrayBuffer()));
+      if (!response.ok || got !== hash) throw new Error(`${url} is not this version's file`);
+      return [url, response] as const;
+    }));
+    await Promise.all(files.map(([url, response]) => cache.put(url, response)));
     await worker.skipWaiting();
   })());
 });

@@ -8,7 +8,8 @@ type Kind = keyof typeof POINTS;
 export type Rating = { steps: Record<Kind, number>; points: number; tightness: number; hardest: 1 | 2 | 3; smallestVault: number };
 
 // null when these steps cannot finish the board; such a board is not used.
-export function rate(board: Board): Rating | null {
+// crossedOff hears every square a step rules out, so a test can check that no step rules out part of the solution.
+export function rate(board: Board, crossedOff: (square: number) => void = () => {}): Rating | null {
   const { size } = board;
   const all = [...Array(size * size).keys()];
   const groups = (of: (square: number) => number) => [...Array(size).keys()].map((n) => all.filter((s) => of(s) === n));
@@ -21,7 +22,11 @@ export function rate(board: Board): Rating | null {
 
   const unsolved = (unit: number[]) => !unit.some((s) => gems.has(s));
   const left = (unit: number[]) => unit.filter((s) => open.has(s));
-  const crossOff = (squares: number[]) => squares.filter((s) => open.delete(s)).length > 0;
+  const crossOff = (squares: number[]) => {
+    const gone = squares.filter((s) => open.delete(s));
+    gone.forEach(crossedOff);
+    return gone.length > 0;
+  };
 
   // A vault, row or column with one square left: a gem goes there.
   function single(): boolean {

@@ -23,6 +23,11 @@ export function loadLevel(store: Store, key: string, count: number): number {
   return 1;
 }
 
+// Another open tab may have got further, so winning a level never lowers what is stored.
+export function saveReached(store: Store, key: string, level: number, count: number): void {
+  saveLevel(store, key, Math.max(level, loadLevel(store, key, count)));
+}
+
 export function saveLevel(store: Store, key: string, level: number): void {
   try {
     store().setItem(key, String(level));

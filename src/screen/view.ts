@@ -4,7 +4,7 @@ import { de } from "../texts/de.ts";
 import { en, type Texts } from "../texts/en.ts";
 import { gestures } from "./gestures.ts";
 import { loadLanguage, saveLanguage, storageKey, type Language } from "./language.ts";
-import { askedLevel, levelKey, loadLevel, saveLevel } from "./progress.ts";
+import { askedLevel, levelKey, loadLevel, saveLevel, saveReached } from "./progress.ts";
 import { loadSound, openAudio, saveSound, newMarks, soundFor, soundKey, speaker } from "./sound.ts";
 
 const TEXTS: Record<Language, Texts> = { en, de };
@@ -239,7 +239,7 @@ export function show(levels: readonly Board[], root: HTMLElement): void {
     // Saved at the win, so closing the game on the result box loses nothing.
     if (game.status === "won" && asked === null && level === reached && level < levels.length) {
       reached = level + 1;
-      saveLevel(store, progressKey, reached);
+      saveReached(store, progressKey, reached, levels.length);
     }
     render();
   }

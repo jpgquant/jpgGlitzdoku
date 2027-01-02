@@ -4,15 +4,15 @@ Updated 2027-01-03 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels are made; sound is made; the outside review is next.
+On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels and sound are made. The outside review said "not ready yet"; its fixes are being merged.
 
 ## Phase
 
-S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is done ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)).
+S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is done and accepted ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S2.1, the fixes from Juan's test, is done. S2.5, 100 levels, is done. S2.6, sound, is done ([#33](https://github.com/jpgquant/jpgGlitzdoku/issues/33)). S2.2, the review and its fixes, is running ([#37](https://github.com/jpgquant/jpgGlitzdoku/issues/37)).
 
 ## Priorities
 
-- S2.2, the ChatGPT review and fixes for what it finds.
+- S2.2: merge the fixes, then put the 100 levels in a sturdier order of difficulty.
 
 ## Milestones
 
@@ -35,6 +35,8 @@ S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is do
 - 2 Jan: 100 levels from 5 x 5 to 10 x 10, each harder than the last by a computer measure (S2.5).
 - 2 Jan: short sounds, with a button to turn them off (S2.6).
 - 3 Jan: a tick for each new X, by tap or drag, as Juan asked (S2.6).
+- 3 Jan: ChatGPT review done and sorted ([triage](reviews/s2-2027-01-03/triage.md)); fixes for the offline copy, a second tab, the rule texts and three smaller points (S2.2).
+- 3 Jan: Juan accepted that a Safari tab may forget the level, kept "next level" instead of replay, and accepted no keyboard or screen reader play.
 - S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers
@@ -48,12 +50,13 @@ None.
 - Tests prove each level can be solved without guessing and measures harder than the one before; how hard they feel is known when Juan plays them.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. Juan reported no mistaps in S1, so version 1 keeps them.
 - 100 levels and sound leave less spare time before 8 Jan. Many neighbouring levels have the same score and differ only by a fine measure, so they may feel the same.
-- Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviews the game before the release.
+- Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviewed the game.
+- The levels do not reliably get harder: by an average over many solving orders, many are easier than the one before. Re-sorting them is next.
 
 ## Decisions needing Juan
 
-- Later: paste one prompt into ChatGPT for the review (S2.2), then yes to the release.
+- Later: paste one more ChatGPT prompt (the re-check), try the final test version, then yes to the release.
 
 ## Next action
 
-Start S2.2, the ChatGPT review, in a new thread.
+Merge the S2.2 fixes, re-sort the levels, then the ChatGPT re-check.
