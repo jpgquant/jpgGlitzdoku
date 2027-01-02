@@ -9,7 +9,10 @@ export type Rating = { steps: Record<Kind, number>; points: number; tightness: n
 
 // null when these steps cannot finish the board; such a board is not used.
 // crossedOff hears every square a step rules out, so a test can check that no step rules out part of the solution.
-export function rate(board: Board, crossedOff: (square: number) => void = () => {}): Rating | null {
+// pick chooses among the equally easy steps that are open; by default the first.
+export function rate(
+  board: Board, crossedOff: (square: number) => void = () => {}, pick: (count: number) => number = () => 0,
+): Rating | null {
   const { size } = board;
   const all = [...Array(size * size).keys()];
   const groups = (of: (square: number) => number) => [...Array(size).keys()].map((n) => all.filter((s) => of(s) === n));
@@ -30,7 +33,8 @@ export function rate(board: Board, crossedOff: (square: number) => void = () => 
 
   // A vault, row or column with one square left: a gem goes there.
   function single(): boolean {
-    const unit = units.find((u) => unsolved(u) && left(u).length === 1);
+    const ready = units.filter((u) => unsolved(u) && left(u).length === 1);
+    const unit = ready[pick(ready.length)];
     if (!unit) return false;
     const gem = left(unit)[0]!;
     gems.add(gem);
@@ -65,7 +69,7 @@ export function rate(board: Board, crossedOff: (square: number) => void = () => 
   function crossFirst(found: number[][]): boolean {
     if (found.length === 0) return false;
     choices += 1 / found.length;
-    return crossOff(found[0]!);
+    return crossOff(found[pick(found.length)]!);
   }
 
   const solvers = { single, line: () => crossFirst(lines()), blocked: () => crossFirst(blockers()) };
@@ -83,4 +87,15 @@ export function rate(board: Board, crossedOff: (square: number) => void = () => 
     hardest: steps.blocked ? 3 : steps.line ? 2 : 1,
     smallestVault: Math.min(...vaults.map((v) => v.length)),
   };
+}
+
+// How many points a board costs depends on which open step is taken, so the levels are put in order by the
+// average over many orders. The same set of numbers gives the same orders.
+export function meanPoints(board: Board, set: number, orders = 400): number {
+  let total = 0;
+  for (let order = 0; order < orders; order++) {
+    let seed = set + order * 7919;
+    total += rate(board, undefined, (count) => (seed = (seed * 48271) % 2147483647) % count)!.points;
+  }
+  return total / orders;
 }

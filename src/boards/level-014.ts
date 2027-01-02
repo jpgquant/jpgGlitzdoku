@@ -2,11 +2,11 @@ import type { BoardData } from "../rules/board.ts";
 
 export const board: BoardData = {
   vaults: [
-    "BAAAAA",
-    "BAEEEA",
-    "BCCEDA",
-    "BCEEDD",
-    "FEEEED",
-    "FFEEED",
+    "BBAAAC",
+    "BBACCC",
+    "EDACCC",
+    "EDDCCC",
+    "EEDFCC",
+    "DDDFCC",
   ],
 };
