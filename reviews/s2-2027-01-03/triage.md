@@ -2,7 +2,7 @@
 
 Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: not ready to release. Sorted by Claude on 3 January 2027 (Auckland). "Fix PR" is PR #40.
 
-**Update, 3 January: the first round of fixes is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. Re-check 1 is answered at the end of this file; it adds to #3 and changes #4. Those fixes are merged in [PR #43](https://github.com/jpgquant/jpgGlitzdoku/pull/43), on `main` at `bfe0ddc` and on the test address. Re-check 2 has not run yet.
+**Update, 3 January: the first round of fixes is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. Re-check 1 is answered at the end of this file; it adds to #3 and changes #4. Those fixes are merged in [PR #43](https://github.com/jpgquant/jpgGlitzdoku/pull/43), on `main` at `bfe0ddc` and on the test address. Re-check 2 is answered at the end of this file.
 
 ## Summary
 
@@ -94,3 +94,36 @@ The fix for #4 has three parts. A new version waits until the one open page says
 Because the fix changes the offline code, ChatGPT re-checks it (round 2, of at most 3).
 
 Lesson: a High finding was lowered by reading the code, without trying it. Our own reviewer passed that too. A factory check could be: a High finding is not lowered without a reproduction. It goes to the factory through the project chat.
+
+## Re-check 2 (3 January)
+
+Answers `recheck-2.md`, on commit `bfe0ddc`. Its verdict: met with fixes. The release checks can start; the game should not go public before them. Agreed. #3 came back fixed.
+
+**Nothing marked "Fix" below is merged yet.** The fixes are in the pull request after this one.
+
+| Point | Decision | What was checked | Tier |
+|---|---|---|---|
+| #4 partly fixed: the page that asked can be gone when the pages are counted, so a loading page is the "only one" | **Fix**: the one game page must be the one that asked | Read `service-worker.ts`. New browser check in both engines; it fails without the comparison | green |
+| #4: a second page still waiting for its first answer is not counted | Record. **Owner decided, 3 January: accept, no third re-check** ([card](https://claude.ai/code/project/chan_01LWPfPUtpSw2Tb6rvsyY9Br?thread=cmsg_01LWPfPUtpSw2Tb6rvsyY9BrTtMGMjB9j9p1BV6TV5Jo7X)). The update is tried on the iPhone in [#39](https://github.com/jpgquant/jpgGlitzdoku/issues/39); if a mixed or empty board shows, updates wait for a full close | Their model of the rule; not reproduced in a browser | none |
+| The README's offline sentence can be read as "the board showed" | **Fix** the sentence | Read `install.ts` | none |
+| `STATUS.md` says an update "no longer mixes two versions" | **Fix**: name the case that was reproduced | | none |
+| #3: two tabs that both move on at once can still cross | Record | Not the old fault | none |
+| Their release list; README still says not online | Record for S2.3: in #39 | | none |
+
+### A fault in our own checks
+
+Found while writing the new check. Playwright's `waitForFunction` does not wait for an `async` test: it passes at once. Six waits in `offline.check.ts` (from PR #40 and PR #43) never waited. The two-page check of PR #43 therefore did not prove what its description said about a version that is already waiting, or a later one replacing it. The game's code was right. The waits are replaced, and each part of the update code was taken out again:
+
+```
+page.waitForFunction(async () => false)    resolves after 24 ms (Chromium), 20 ms (WebKit)
+npm test                                   198 pass, 0 fail
+browser checks, with the fix               90 pass, 0 fail
+offline checks (18) with one part out:
+  the one-page rule                        5 fail
+  the "page that asked" comparison         2 fail
+  "no-store"                               1 fail (WebKit)
+  taking over only when asked              6 fail
+  the file hash check                      2 fail
+```
+
+Lesson: a check is not trusted until it has failed once with its fix removed. A factory check could refuse `waitForFunction(async`. It goes to the factory through the project chat.
