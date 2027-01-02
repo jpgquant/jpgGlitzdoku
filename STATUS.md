@@ -37,7 +37,7 @@ S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is do
 - 3 Jan: a tick for each new X, by tap or drag, as Juan asked (S2.6).
 - 3 Jan: ChatGPT review done and sorted ([triage](reviews/s2-2027-01-03/triage.md)); fixes for the offline copy, a second tab, the rule texts and three smaller points (S2.2).
 - 3 Jan: the 100 levels sorted again within each size by an average over many solving orders; Juan chose to keep them (S2.2).
-- 3 Jan: after ChatGPT's re-check, an update no longer mixes two versions, and a tab that is behind writes nothing (S2.2).
+- 3 Jan: after ChatGPT's re-checks, a game still loading when an update arrives keeps to one version, and a tab that is behind writes nothing (S2.2).
 - 3 Jan: Juan accepted that a Safari tab may forget the level, kept "next level" instead of replay, and accepted no keyboard or screen reader play.
 - S2 release: 8 Jan (day 7) at the latest.
 

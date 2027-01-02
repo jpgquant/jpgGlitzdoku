@@ -34,6 +34,21 @@ async function replaced(page: Page, old: string): Promise<void> {
   }
 }
 
+// Playwright's waitForFunction takes a promise for "yes" at once, so a check that needs one is asked over and over.
+async function until(page: Page, check: () => Promise<boolean>): Promise<void> {
+  const deadline = Date.now() + 10_000;
+  while (!(await page.evaluate(check))) {
+    assert.ok(Date.now() < deadline, `never happened: ${check}`);
+    await page.waitForTimeout(100);
+  }
+}
+
+// A new version is stored and stands by, with nothing else on its way.
+const waiting = (page: Page) => until(page, async () => {
+  const found = (await navigator.serviceWorker.getRegistration())!;
+  return !!found.waiting && !found.installing;
+});
+
 async function solve(page: Page): Promise<void> {
   for (const gem of solution) {
     const square = page.locator(`[data-square="${gem}"]`);
@@ -118,7 +133,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     })));
 
   // The check's own wait for a worker to give up: nothing installing, waiting or active.
-  const gaveUp = (page: Page) => page.waitForFunction(async () => {
+  const gaveUp = (page: Page) => until(page, async () => {
     const found = await navigator.serviceWorker.getRegistration();
     return !found || (!found.installing && !found.waiting && !found.active);
   });
@@ -155,8 +170,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const right = readFileSync(style, "utf8");
         writeFileSync(style, `${right}\n/* another version */`);
         await page.reload({ waitUntil: "load" });
-        await page.waitForFunction(async () => (await caches.keys()).length === 2);
-        await page.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration())!.installing);
+        await until(page, async () => (await caches.keys()).length === 2);
+        await until(page, async () => !(await navigator.serviceWorker.getRegistration())!.installing);
         await page.reload({ waitUntil: "load" });
         assert.equal(await heading(page), "Glitzdoku", "the refused update was shown");
         assert.ok((await cacheNames(page)).includes(before[0]!), "the working copy was thrown away");
@@ -222,20 +237,16 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         const second = await first.context().newPage();
         await visit(second, site.url);
         const before = await cacheNames(first);
-        const waits = () => first.waitForFunction(async () => {
-          const found = (await navigator.serviceWorker.getRegistration())!;
-          return !!found.waiting && !found.installing;
-        });
         change(folder, "Changed");
         await second.reload({ waitUntil: "load" });
-        await waits();
+        await waiting(first);
         await second.reload({ waitUntil: "load" });
         assert.equal(await heading(second), "Glitzdoku", "the new version took over with two pages open");
         // A later version takes the waiting one's place.
         change(folder, "Later");
         await second.reload({ waitUntil: "load" });
-        await first.waitForFunction(async () => (await caches.keys()).length === 3);
-        await waits();
+        await until(first, async () => (await caches.keys()).length === 3);
+        await waiting(first);
         await second.close();
         // The page starts with a version already waiting, is alone, and lets it take over.
         await first.reload({ waitUntil: "load" });
@@ -243,6 +254,34 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         await first.reload({ waitUntil: "load" });
         assert.equal(await heading(first), "Later");
         assert.equal(await first.locator("[data-square]").count(), 25);
+      } finally {
+        site.close();
+      }
+    })));
+
+  test(`${name}: only the page that is counted can bring a new version in`, () =>
+    withPage((first) => inFolder(async (folder) => {
+      const site = await serve("/test/", folder);
+      try {
+        await visit(first, site.url);
+        // A first visit is not yet served by a worker, and only a served page holds a new version back.
+        await first.reload({ waitUntil: "load" });
+        const second = await first.context().newPage();
+        await visit(second, site.url);
+        const before = await cacheNames(first);
+        change(folder, "Changed");
+        await second.reload({ waitUntil: "load" });
+        await waiting(first);
+        await second.close();
+        // A page that is not the game stands for one that asked and then went: the game page left may still be loading.
+        const other = await first.context().newPage();
+        await other.goto(`${site.url}no-game-here`);
+        await other.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.waiting!.postMessage("take over"));
+        await other.waitForTimeout(1000);
+        await waiting(first);
+        assert.ok((await cacheNames(first)).includes(before[0]!), "another page brought the new version in");
+        await first.reload({ waitUntil: "load" });
+        await replaced(first, before[0]!);
       } finally {
         site.close();
       }
