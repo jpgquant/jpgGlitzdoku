@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { test } from "node:test";
-import { rate } from "../../scripts/rate.ts";
+import { meanPoints, rate } from "../../scripts/rate.ts";
 import { parseBoard, type BoardData } from "../rules/board.ts";
 import { FIRST_BOARD } from "../rules/boards.fixtures.ts";
 import { findSolutions } from "../rules/solver.ts";
@@ -57,12 +57,25 @@ test("the sizes run from 5 x 5 to 10 x 10, each for its block of levels", () => 
   assert.deepEqual(boards.map(({ board }) => board.size), sizes);
 });
 
-test("each level is harder than the one before: points rise, or at equal points the harder steps are narrower", () => {
+// Set 1 puts the levels in order (scripts/make-levels.ts). The other set is used here only, to check that order.
+const sorting = boards.map(({ board }) => meanPoints(board, 1));
+const other = boards.map(({ board }) => meanPoints(board, 5_000_011));
+const sameSize = (i: number) => boards[i]!.board.size === boards[i - 1]!.board.size;
+
+test("inside a size, no level costs fewer points on average than the one before; equals are told apart", () => {
   for (let i = 1; i < boards.length; i++) {
     const [before, after] = [ratings[i - 1]!, ratings[i]!];
-    const level = `level ${i + 1}: ${before.points}/${before.tightness} then ${after.points}/${after.tightness}`;
-    assert.ok(after.hardest >= before.hardest, level);
-    assert.ok(after.points > before.points || (after.points === before.points && after.tightness > before.tightness), level);
+    const tieBreak = after.points > before.points || (after.points === before.points && after.tightness > before.tightness);
+    if (sameSize(i)) {
+      assert.ok(sorting[i]! > sorting[i - 1]! || (sorting[i] === sorting[i - 1] && tieBreak),
+        `level ${i + 1}: ${sorting[i - 1]} then ${sorting[i]}`);
+    }
+  }
+});
+
+test("on solving orders not used for sorting, no level is over 3% easier than the one before in its size", () => {
+  for (let i = 1; i < boards.length; i++) {
+    if (sameSize(i)) assert.ok(other[i]! >= other[i - 1]! * 0.97, `level ${i + 1}: ${other[i - 1]} then ${other[i]}`);
   }
 });
 

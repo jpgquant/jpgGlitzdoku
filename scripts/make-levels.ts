@@ -4,10 +4,10 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseBoard, type BoardData } from "../src/rules/board.ts";
 import { findSolutions } from "../src/rules/solver.ts";
-import { rate, type Rating } from "./rate.ts";
+import { meanPoints, rate, type Rating } from "./rate.ts";
 
 // Per size: how many levels, the points of the first and the last of them, and the hardest kind of step.
-// Points move in steps of 3 within a size, so several levels share a score and tightness puts them in order.
+// Points move in steps of 3 within a size, so several levels share a score; tightness keeps those apart.
 const SIZES = [
   { size: 5, count: 10, from: 14, to: 20, hardest: 2 },
   { size: 6, count: 14, from: 24, to: 42, hardest: 3 },
@@ -172,12 +172,14 @@ for (const band of SIZES) {
     tight.add(`${points} ${found.rating.tightness.toFixed(4)}`);
     made.push(found);
   }
-  made.sort((a, b) => a.rating.points - b.rating.points || a.rating.tightness - b.rating.tightness);
-  made.forEach(({ data, rating }, i) => {
+  const sorted = made.map((one) => ({ ...one, mean: meanPoints(parseBoard(one.data), 1) }))
+    // Two boards with the same average are told apart by score and tightness in the default order.
+    .sort((a, b) => a.mean - b.mean || a.rating.points - b.rating.points || a.rating.tightness - b.rating.tightness);
+  sorted.forEach(({ data, rating, mean }, i) => {
     const rows = data.vaults.map((row) => `    "${row}",\n`).join("");
     writeFileSync(join(boardsFolder, fileName(first + i)),
       `import type { BoardData } from "../rules/board.ts";\n\nexport const board: BoardData = {\n  vaults: [\n${rows}  ],\n};\n`);
-    console.log(`level ${first + i}: ${size} x ${size}, kind ${rating.hardest}, ${rating.points} points, tightness ${rating.tightness.toFixed(4)}`);
+    console.log(`level ${first + i}: ${size} x ${size}, kind ${rating.hardest}, ${rating.points} points, ${mean.toFixed(2)} on average`);
   });
 }
 
