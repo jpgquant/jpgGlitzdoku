@@ -23,7 +23,7 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         page.on("request", (request) => { if (!request.url().startsWith(site.url)) elsewhere.push(request.url()); });
         await page.goto(site.url, { waitUntil: "networkidle" });
         assert.equal(await page.title(), "Glitzdoku");
-        assert.equal(await page.locator("#status").textContent(), "Nothing to play here yet.");
+        assert.equal(await page.locator(".square").count(), 100);
         const width = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
         assert.ok(width[0]! <= width[1]!, `the page is wider than the screen: ${width}`);
         assert.deepEqual(errors, []);

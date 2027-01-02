@@ -4,15 +4,15 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan started the build on 2 Jan. The rules and the first board are done; the screen is being built.
+On track: Juan started the build on 2 Jan. The rules, the first board and the screen are done; install and offline play are next.
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)); S1.2, the screen, is being built.
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)) and S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)); S1.3 is next.
 
 ## Priorities
 
-- S1.2, the screen.
+- S1.3, Home Screen install and offline play, in its own thread.
 
 ## Milestones
 
@@ -22,6 +22,7 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)).
 - 2 Jan: first project with a reviewer that approves for Juan (factory decision D-065).
 - 2 Jan: S1 issue opened; the 7 days started.
 - 2 Jan: rules, first board and one-solution proof (S1.1).
+- 2 Jan: the screen, in English and German (S1.2).
 - S1 test version for Juan: 5 Jan (day 4).
 - S2 release: 8 Jan (day 7) at the latest.
 
@@ -43,4 +44,4 @@ None.
 
 ## Next action
 
-The builder finishes S1.2, the screen.
+The builder starts S1.3, Home Screen install and offline play.
