@@ -13,7 +13,7 @@ test("two gems in one row break a rule", () => {
 });
 
 test("two gems in one column break a rule", () => {
-  assert.equal(conflicts(board, at(0, 1), at(4, 1)), true);
+  assert.equal(conflicts(board, at(0, 1), at(5, 1)), true);
 });
 
 test("two gems in one vault break a rule", () => {

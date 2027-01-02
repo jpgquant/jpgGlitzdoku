@@ -23,7 +23,7 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)).
 - 2 Jan: S1 issue opened; the 7 days started.
 - 2 Jan: rules, first board and one-solution proof (S1.1).
 - S1 test version for Juan: 5 Jan (day 4).
-- S2 release: 9 Jan at the latest.
+- S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers
 
