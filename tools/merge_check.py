@@ -134,9 +134,9 @@ def tier(body):
     return match.group(1).lower() if match else None
 
 
-def label_tier(pr):
+def label_tiers(pr):
     names = {(label.get("name") or "").strip().lower() for label in pr.get("labels") or []}
-    return next((level for level in ("red", "amber", "green") if f"tier:{level}" in names), None)
+    return {level for level in TIERS if f"tier:{level}" in names}
 
 
 def held_paths(files, red_paths=()):
@@ -277,16 +277,17 @@ def verdict(pr, files, reviews, comments, check_runs, profile=None, profile_note
     for ok, reason in (checks, codex_clean(head, reviews, comments)):
         (notes if ok else fails).append(reason)
     body = pr.get("body") or ""
-    written, labelled = tier(body), label_tier(pr)
-    level = max((t for t in (written, labelled) if t), key=TIERS.index, default=None)
+    written, labelled = tier(body), label_tiers(pr)
+    tiers = labelled | ({written} if written else set())
+    level = max(tiers, key=TIERS.index, default=None)
     if written is None:
         holds.append("tier missing or unsure in the metrics block")
-    elif labelled and labelled != written:
-        notes.append(f"the label says {labelled} and the Tier line says {written}; the higher one counts")
+    elif labelled - {written}:
+        notes.append(f"the label says {', '.join(sorted(labelled))} and the Tier line says {written}; the higher one counts")
     if level == "red":
         holds.append("red tier")
     amber = [f for f in files if profile and matches(f, profile["amber_paths"])]
-    if (level == "amber" or amber) and not plan_approved(pr, plan, owner, repo):
+    if ("amber" in tiers or amber) and not plan_approved(pr, plan, owner, repo):
         what = f"amber path changed ({', '.join(amber)}), so this PR" if amber else "amber PR"
         fails.append(f"{what} needs a `Plan approved: <link>` line linking Juan's own `Plan approved` comment here")
     if matches_any(files, REVIEW_FILES):

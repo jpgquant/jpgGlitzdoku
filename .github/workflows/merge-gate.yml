@@ -28,10 +28,10 @@ jobs:
     concurrency:
       group: merge-gate-${{ inputs.pr || github.event.pull_request.number || (github.event.issue.pull_request && github.event.issue.number) || github.event.workflow_run.pull_requests[0].number || github.run_id }}
     # Every run bills a full minute, so skip what cannot change a verdict (S5.1). A draft always fails: only the
-    # change to draft is judged, and marking it ready judges it again. A label counts only when it names
-    # a tier. Comments matter only from Codex when they carry its review state (a review that starts again must turn a green gate red), or from Juan typing himself
-    # (his approval). His comment on a plain issue may be an amber plan approval, so the open PRs closing that issue
-    # are judged again.
+    # change to draft is judged, and marking it ready judges it again. A label matters only when it names a tier.
+    # Comments matter only from Codex when they carry its review state (a review that starts again must turn a green
+    # gate red), or from Juan typing himself (his approval). His comment on a plain issue may be an amber plan
+    # approval, so the open PRs closing that issue are judged again.
     if: >-
       (github.event_name == 'pull_request_target' &&
        (!github.event.pull_request.draft || github.event.action == 'converted_to_draft') &&
