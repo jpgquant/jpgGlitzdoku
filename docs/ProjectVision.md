@@ -10,7 +10,7 @@ Juan wants his own version of a kind of logic puzzle he enjoys: on his own websi
 
 ## Audience
 
-Juan, on his iPhone and his Mac, for a few minutes at a time. Anyone with the link can play. It is not advertised.
+Juan, on his iPhone and his Mac, for a few minutes at a time. Anyone with the link can play; unadvertised.
 
 ## The game
 
@@ -27,13 +27,13 @@ The rules belong to a long-known family of puzzles. The name, artwork, boards, w
 
 ## Success
 
-Version 1 is done when every box is ticked. Check at release.
+Version 1 is done when every box is ticked. Checked at release.
 
 - [ ] The game opens at its web address on Juan's iPhone and Mac, with no sign-in, no ads and no tracking.
-- [ ] It installs on the iPhone Home Screen and opens full screen from its icon.
-- [ ] After the first visit, it opens and can be solved with the iPhone in aeroplane mode.
+- [ ] It installs on the iPhone Home Screen and opens full screen from there.
+- [ ] After one visit, it opens and can be solved with the iPhone in aeroplane mode.
 - [ ] It has 100 levels, 5x5 to 10x10, same for all. Tests prove each has one solution, needs no guessing and, within a size, measures harder than the last ([3 Jan](https://claude.ai/code/project/chan_01LWPfPUtpSw2Tb6rvsyY9Br?thread=cmsg_01LWPfPUtpSw2Tb6rvsyY9BrTtMGMjB9j9p1BV6TV5Jo7X)).
-- [ ] The game remembers the level reached, only on the device.
+- [ ] The game remembers the level reached, only on device.
 - [ ] Each board is stored as data, separate from the game. A test loads a second board of a different size without any change to the game's code.
 - [ ] Tests cover every rule: row, column, vault and touching, including diagonally.
 - [ ] The player can mark one square with a tap or several with one drag, and can tell vaults apart without relying on colour.
