@@ -1,5 +1,5 @@
 import type { Board } from "./board.ts";
-import { conflicts, findSolutions } from "./solver.ts";
+import { findSolutions, inLineOrTouching } from "./solver.ts";
 
 // A "wrong" square is a mark the game made itself after a wrong gem; the player cannot clear it.
 export type Square = "empty" | "marked" | "gem" | "wrong";
@@ -45,9 +45,9 @@ function placeGem(game: Game, square: number): Game {
   const squares = [...game.squares];
   if (game.solution.includes(square)) {
     squares[square] = "gem";
-    // Every square this gem rules out is crossed off; marks and wrong squares already there stay as they are.
+    // The gem's vault is left for the player to cross off. Marks and wrong squares already there stay as they are.
     squares.forEach((state, other) => {
-      if (state === "empty" && conflicts(game.board, square, other)) squares[other] = "marked";
+      if (state === "empty" && other !== square && inLineOrTouching(game.board.size, square, other)) squares[other] = "marked";
     });
     const won = game.solution.every((gem) => squares[gem] === "gem");
     return { ...game, squares, status: won ? "won" : "playing" };
