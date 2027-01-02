@@ -27,7 +27,7 @@ Two comments posted by Claude settle what is not on Juan's own list (D-065), bot
 with `Reviewer thread:` and `Checked:` lines, where the profile says `approver: reviewer`. They replace the amber plan
 comment and clear a protected path in an amber PR. They never clear red tier, an unsure tier, LOCKED files, the profile's
 red and manual-gate paths or a changed saved result. With `approver: reviewer` every PR except plain docs needs the
-reviewer, or Juan himself. All Claude threads share one GitHub login, so these comments record a rule; they do not enforce it.
+reviewer, or Juan himself; if the profile copies disagree about the reviewer, it needs Juan. All Claude threads share one GitHub login, so these comments record a rule; they do not enforce it.
 
 --gate (the merge-gate workflow): posts the verdict as the `merge-gate` commit status on the head commit. GitHub
 enforces it only where a ruleset on `main` requires it: free on a public repo, GitHub Pro on a private one, which Juan
@@ -75,7 +75,7 @@ APPROVE = re.compile(r"^Approve[ \t]+([0-9a-f]{7,40})[ \t]*$")
 REVIEWED = re.compile(r"^Reviewer approves ([0-9a-f]{7,40})$")
 DECIDED = re.compile(r"^Juan decided ([0-9a-f]{7,40})$")
 REVIEWER_THREAD = re.compile(r"^Reviewer thread:.*\bthread=(cmsg_\w+)", re.M)
-CODER_THREAD = re.compile(r"\bthread=(cmsg_\w+)")
+CODER_THREAD = re.compile(r"^_Requested by .*\bthread=(cmsg_\w+)", re.M)  # other thread links in the text are context
 CHECKED = re.compile(r"^Checked:[ \t]*\S", re.M)
 DECISION = re.compile(r"^Decision:.*https://claude\.ai/\S+", re.M)
 CLAUDE_APP = "claude"
@@ -147,7 +147,9 @@ def strictest(profiles):
     if not profiles:
         return None
     combined = {"merge_mode": "strict" if any(p["merge_mode"] == "strict" for p in profiles) else "trusted",
-                "approver": "reviewer" if all(p.get("approver") == "reviewer" for p in profiles) else "juan"}
+                "approver": "reviewer" if all(p.get("approver") == "reviewer" for p in profiles) else "juan",
+                # Copies that disagree: the reviewer may not approve, and every PR still needs an approval, Juan's.
+                "needs_approval": any(p.get("approver") == "reviewer" for p in profiles)}
     for name in LISTS:
         combined[name] = sorted({v for p in profiles for v in p[name]})
     # A longer docs-only list would loosen the rule, so copies that disagree lose the docs-only exemption.
@@ -374,8 +376,9 @@ def verdict(pr, files, reviews, comments, check_runs, profile=None, profile_note
     if gates:
         holds.append("manual gate (Juan's check on his Mac) for: " + ", ".join(gates))
     plain_docs = bool(files) and not paths and not amber and matches_all(files, profile["docs_only_paths"] if profile else ())
-    if has_reviewer and not (reviewed or approved or plain_docs):
-        fails.append(f"needs the reviewer's PR comment `Reviewer approves {head[:10]}` (skills/project-reviewer.md)")
+    if trusted and (has_reviewer or profile.get("needs_approval")) and not (reviewed or approved or plain_docs):
+        fails.append(f"needs the reviewer's PR comment `Reviewer approves {head[:10]}` (skills/project-reviewer.md)" if has_reviewer
+                     else f"the profile copies disagree about the reviewer, so this needs Juan's own PR comment `Approve {head[:10]}`")
     if fails:
         return "FAIL", fails + notes
     ask = f"needs Juan's own PR comment `Approve {head[:10]}`"
