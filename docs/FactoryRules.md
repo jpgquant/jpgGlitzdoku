@@ -1,6 +1,6 @@
 # Factory rules
 
-The JPGAIFactory rules this product follows, so the repo works on its own (D-014). The master is JPGAIFactory `AGENTS.md`. Do not change this file here: a rule change comes as an update PR from the factory, which Juan merges. Copied from JPGAIFactory commit `33a570a` on 1 Jan 2027.
+The JPGAIFactory rules this product follows, so the repo works on its own (D-014). The master is JPGAIFactory `AGENTS.md`. Never change it here: rule changes come as an update PR from the factory, which Juan merges. Copied from JPGAIFactory commit `508a33d` on 3 Jan 2027.
 
 ## This product
 
@@ -32,12 +32,13 @@ When unsure, use the higher tier. An approval covers the step it names, not late
 - Never put secrets in a repo: no keys, tokens, passwords, account numbers or licensed data. The pre-commit hook (`tools/githooks`) and CI scan for them; a hit is fixed, never bypassed.
 - Never push to `main`. Work on a branch, open a PR, and push before every session ends.
 - Protected files: `AGENTS.md`, `CLAUDE.md`, `docs/FactoryRules.md`, `docs/profile.yaml`, `skills/`, `reviewer/`, `.github/`, `.claude/`, `tests/`, `tools/githooks/`, `tools/merge_check.py`, `tools/metrics.py`, `tools/check_repo.py`, `projects/*.yaml`. Never weaken CI, skip or delete a test, or change a protected file except in a PR whose title starts with `rules:`.
-- Merges follow the project's `merge_mode` (D-014). `strict`: Juan merges every PR. `trusted`: Claude merges only with `tools/merge_check.py --merge` (D-046), which needs, on the head commit: a green `merge-gate` status, required CI succeeded, Codex finished with no findings, not a draft; an amber PR or path links Juan's own `Plan approved` comment. No profile means `strict`; a broken one always fails. A red, unsure-tier, protected-path, saved-result or manual-gate PR also needs Juan's own PR comment `Approve <commit>`; a new push cancels it. Any other way of merging breaks this rule; GitHub Free cannot enforce it on private repos. A board column is never permission to merge.
+- Merges follow the project's `merge_mode` (D-014). `strict`: Juan merges every PR. `trusted`: Claude merges only with `tools/merge_check.py --merge` (D-046), which needs, on the head commit: a green `merge-gate` status, required CI succeeded, Codex finished with no findings, not a draft; an amber PR or path links Juan's own `Plan approved` comment. No profile means `strict`; a broken one always fails. A red, unsure-tier, protected-path, saved-result or manual-gate PR also needs Juan's own PR comment `Approve <commit>`; a new push cancels it. Any other way of merging breaks this rule. A board column is never permission to merge.
 - Juan is not asked twice (D-065). What he decided in chat or on a card, Claude records as a PR comment `Juan decided <commit>` with a `Decision:` link. Where the profile says `approver: reviewer`, a separate reviewer thread approves for him (`skills/project-reviewer.md`). Both settle amber plans and protected files in amber PRs, never red work, an unsure tier or the merge check's `LOCKED` files.
+- Board titles are public (D-070). A product idea or security problem starts as an issue created with the label `private`, in a private repo, and its pull request closes it.
 - A backtest or demo is never evidence of profitability.
 - One roadmap step per thread, with its own issue and PRs; the next step gets a new thread.
 - After a PR's second review with findings, stop and ask the reviewer, or Juan.
-- One thread runs at a time, plus the reviewer's. Running several sessions, rereading finished code or repeating a long check needs Juan's OK first.
+- One thread runs at a time, plus the reviewer's. More sessions, rereading finished code or repeating a long check needs Juan's OK.
 
 <!-- shared-rules:end -->
 
