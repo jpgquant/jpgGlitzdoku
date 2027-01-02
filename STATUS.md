@@ -4,14 +4,15 @@ Updated 2027-01-02 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan started the build on 2 Jan. The [test version](https://glitzdoku.jpgaifactory.com/test/) is online; Juan's try on iPhone and Mac is next.
+On track: Juan started the build on 2 Jan. After a first look, version 1 gets 10 levels, easy to hard ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)); his try on iPhone and Mac follows.
 
 ## Phase
 
-S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)), and S1.4, the test version ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)); S1.5 is next.
+S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)). S1.1 is done ([#10](https://github.com/jpgquant/jpgGlitzdoku/pull/10)), S1.2, the screen ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)), and S1.3, install and offline play ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)), and S1.4, the test version ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)). S1.6, ten levels, is being built; S1.5 follows.
 
 ## Priorities
 
+- S1.6, ten levels, easy to hard.
 - S1.5, Juan tries the test version and accepts S1.
 
 ## Milestones
@@ -42,9 +43,9 @@ None.
 
 ## Decisions needing Juan
 
-- Now: try the [test version](https://glitzdoku.jpgaifactory.com/test/) on iPhone and Mac, about 10 minutes, and accept S1 or say what to fix.
+- After S1.6: try the [test version](https://glitzdoku.jpgaifactory.com/test/) on iPhone and Mac, about 10 minutes, and accept S1 or say what to fix.
 - Later: yes to the release.
 
 ## Next action
 
-Juan tries the test version (S1.5).
+Build the ten levels and put them on `/test` (S1.6).

@@ -45,7 +45,8 @@ Done when: Juan has tried a test version on his iPhone and Mac and accepts it on
 | S1.2 | The screen: coloured vaults, marking, placing gems, hearts, win and lose, all in both languages | ✅ verified ([#12](https://github.com/jpgquant/jpgGlitzdoku/pull/12)) | Claude |
 | S1.3 | Home Screen install and offline play | ✅ verified ([#14](https://github.com/jpgquant/jpgGlitzdoku/pull/14)) | Claude |
 | S1.4 | Put a test version online at `/test` | ✅ verified ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)) | Claude, covered by Juan's go |
-| S1.5 | Try it on both devices and accept S1 | ⏭️ | Juan, about 10 minutes |
+| S1.6 | Ten levels, easy to hard, and the level reached is remembered ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)). Runs before S1.5 | 🔵 now | Claude |
+| S1.5 | Try it on both devices and accept S1 | ⏭️ after S1.6 | Juan, about 10 minutes |
 
 ### S2 Release ⏳
 
@@ -56,7 +57,7 @@ Done when: every success line in the [vision](ProjectVision.md) is true and Juan
 | S2.1 | Fixes from Juan's test, and automatic checks in Safari's and Chrome's engines | ⏳ | Claude |
 | S2.2 | Independent ChatGPT review, and fixes for what it finds (`skills/stage-review.md`) | ⏳ | Juan pastes one prompt, Claude fixes |
 | S2.3 | GitHub release and version 1 online | ⏳ | Claude, red: Juan approves |
-| S2.4 | Solve the board on each device and close the acceptance issue | ⏳ | Juan, about 10 minutes |
+| S2.4 | Solve a level on each device and close the acceptance issue | ⏳ | Juan, about 10 minutes |
 
 ### S3 Grow or finish ⏳
 
@@ -64,4 +65,4 @@ Juan answers one question: would he play a new board this week? If yes, the next
 
 ## Later, not in version 1
 
-Many levels, daily puzzles and leaderboards. Leaderboards are the biggest step, because they need a server and store player names and times.
+More than 10 levels, daily puzzles, hints, sound and leaderboards. Leaderboards are the biggest step, because they need a server and store player names and times.
