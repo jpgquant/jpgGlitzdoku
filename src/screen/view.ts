@@ -19,6 +19,42 @@ function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: s
   return made;
 }
 
+// A drawing per rule: two vaults with a gem each, a gem lighting its row and column, a gem with a ring no other may enter.
+const PICTURES = {
+  ruleVaults: [
+    ["path", { d: "M2 2H20V13H13V28H2Z", class: "shape vault-2" }],
+    ["path", { d: "M20 2H28V28H13V13H20Z", class: "shape vault-0" }],
+    ["path", gemAt(8.5, 8)],
+    ["path", gemAt(20.5, 21)],
+  ],
+  ruleLines: [
+    ["rect", { x: "0", y: "11.5", width: "30", height: "7", rx: "3.5", class: "beam row" }],
+    ["rect", { x: "11.5", y: "0", width: "7", height: "30", rx: "3.5", class: "beam column" }],
+    ["path", gemAt(15, 15)],
+  ],
+  ruleTouch: [
+    ["circle", { cx: "15", cy: "15", r: "13.5", class: "halo" }],
+    ["path", gemAt(15, 15)],
+  ],
+} as const;
+
+function gemAt(x: number, y: number) {
+  return { d: `M${x - 2.5} ${y - 4.75}h5l2.5 3-5 6.5-5-6.5z`, class: "rule-gem" };
+}
+
+function picture(name: keyof typeof PICTURES, parent: Element): void {
+  const drawing = document.createElementNS(SVG, "svg");
+  drawing.setAttribute("viewBox", "0 0 30 30");
+  drawing.setAttribute("class", "rule-picture");
+  drawing.setAttribute("aria-hidden", "true");
+  for (const [tag, attributes] of PICTURES[name]) {
+    const part = document.createElementNS(SVG, tag);
+    for (const [attribute, value] of Object.entries(attributes)) part.setAttribute(attribute, value);
+    drawing.append(part);
+  }
+  parent.append(drawing);
+}
+
 export function show(board: Board, root: HTMLElement): void {
   const { size } = board;
   const key = storageKey(location.pathname);
@@ -80,10 +116,11 @@ export function show(board: Board, root: HTMLElement): void {
   });
 
   const rules = element("ul", "rules", root);
-  const ruleItems = (["ruleVaults", "ruleLines", "ruleTouch"] as const).map((name) => ({
-    name,
-    item: element("li", "rule", rules),
-  }));
+  const ruleItems = (["ruleVaults", "ruleLines", "ruleTouch"] as const).map((name) => {
+    const item = element("li", "rule", rules);
+    picture(name, item);
+    return { name, text: element("span", "rule-text", item) };
+  });
   const howTo = element("p", "how-to", root);
 
   function render(): void {
@@ -118,7 +155,7 @@ export function show(board: Board, root: HTMLElement): void {
     const filled = vaultsWithGem(game);
     maps.forEach((map, vault) => map.classList.toggle("filled", filled[vault]));
     row.setAttribute("aria-label", fill(texts.vaults, { count: filled.filter(Boolean).length, total: size }));
-    for (const { name, item } of ruleItems) item.textContent = texts[name];
+    for (const { name, text } of ruleItems) text.textContent = texts[name];
     howTo.textContent = texts.howTo;
     result.hidden = game.status === "playing";
     resultTitle.textContent = game.status === "won" ? texts.wonTitle : texts.lostTitle;

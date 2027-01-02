@@ -127,7 +127,13 @@ button {
   fill: #8a7fa8;
 }
 .vault-map.filled { fill: #ffffff; background: var(--vault); border: 2px solid var(--line); padding: 1px; }
-.rules { margin: 0; padding: 0; list-style: none; font-size: 0.9rem; line-height: 1.4; }
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; line-height: 1.25; }
+.rule { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; hyphens: auto; }
+.rule-picture { width: 2.25rem; height: 2.25rem; }
+.rule-picture .shape { fill: var(--vault); stroke: var(--line); stroke-width: 1.5; stroke-linejoin: round; }
+.rule-picture .beam { fill: #9be7ff; opacity: 0.45; }
+.rule-picture .halo { fill: rgb(155 231 255 / 18%); stroke: #9be7ff; stroke-width: 1; }
+.rule-picture .rule-gem { fill: #9be7ff; }
 .how-to { margin: 0.4rem 0 0; font-size: 0.8rem; color: #bcb4d0; }
 
 @media (prefers-reduced-motion: reduce) {
