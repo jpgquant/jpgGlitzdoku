@@ -15,6 +15,7 @@ Good tests:
 - Test behaviour through the public interface, not internals or mocks. Mock only what is slow, external or non-deterministic.
 - One behaviour per test; the name says what should happen.
 - Cover edge cases and errors, not only the happy path.
+- Before an outside review, run every check and formula on broken records too: blank, misspelled, listed twice, a number or date typed as text. Saying nothing is a failure: it must say that it cannot check the record (D-068).
 
 Exceptions need Juan's approval on the issue: throwaway spikes (deleted afterwards), generated code, pure configuration, and code that cannot run outside its platform (for example NT8). For those, say on the PR what verifies the change instead.
 
