@@ -20,8 +20,10 @@ on:
         type: choice
         options: [Intake, Planning, Building, Reviewing, Waiting for Juan, Done]
 permissions: {}
+# A queue keeps only its newest waiting run, so a comment on a closed item gets its own queue.
+# Otherwise it cancels the waiting "merged" run and the card stays in Waiting for Juan (JPGAIFactory#190).
 concurrency:
-  group: board-${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}
+  group: board-${{ github.event_name == 'issue_comment' && github.event.issue.state != 'open' && github.run_id || github.event.issue.number || github.event.pull_request.number || inputs.number }}
 jobs:
   move:
     # Skip, without starting a runner, every comment except a passing review verdict.

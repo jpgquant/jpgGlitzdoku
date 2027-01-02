@@ -13,7 +13,7 @@ wins). A broken profile always fails: repair it on `main` first (docs/runbooks/m
 
 PASS (exit 0): every required CI job succeeded on the head commit against the current base, Codex finished with
 no findings on the head commit, the PR is open, not a draft and conflict-free, a protected-path PR has a `rules:`
-title, an amber PR (by its label, or by a changed file on the profile's `amber_paths`) links Juan's own "Plan
+title, an amber PR (by the higher of its `tier:` label and its Tier line, or by a changed file on the profile's `amber_paths`) links Juan's own "Plan
 approved" comment, and either nothing needs Juan or Juan approved the head commit; the saved `merge-gate` status must be green too (S8.4). FAIL (exit 1): not ready; wait or fix. HOLD (exit 2): Juan merges, or a red, unsure-tier,
 protected-path, saved-result or manual-gate PR needs Juan's approval of this exact commit. The merge names the
 head commit, so GitHub refuses it if a new push landed.
@@ -53,6 +53,7 @@ MODES = ("strict", "trusted")
 PATH_LISTS = ("red_tier_paths", "manual_gate_paths", "amber_paths", "docs_only_paths", "saved_result_paths")
 LISTS = PATH_LISTS + ("required_checks", "docs_only_checks")
 NO_PROFILE_CHECKS = ("checks",)  # the job every onboarded repo has from its first PR (skills/onboard-project.md)
+TIERS = ("green", "amber", "red")
 TIER = re.compile(r"^(green|amber|red)\s*(?:$|[(;,.])", re.I)
 PLAN_LINK = re.compile(r"^Plan approved:[ \t]*(\S+)", re.M)
 CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
@@ -131,6 +132,11 @@ def strictest(profiles):
 def tier(body):
     match = TIER.match(metrics.metrics_block(body).get("Tier", "").strip())
     return match.group(1).lower() if match else None
+
+
+def label_tier(pr):
+    names = {(label.get("name") or "").strip().lower() for label in pr.get("labels") or []}
+    return next((level for level in ("red", "amber", "green") if f"tier:{level}" in names), None)
 
 
 def held_paths(files, red_paths=()):
@@ -271,10 +277,13 @@ def verdict(pr, files, reviews, comments, check_runs, profile=None, profile_note
     for ok, reason in (checks, codex_clean(head, reviews, comments)):
         (notes if ok else fails).append(reason)
     body = pr.get("body") or ""
-    level = tier(body)
-    if level is None:
+    written, labelled = tier(body), label_tier(pr)
+    level = max((t for t in (written, labelled) if t), key=TIERS.index, default=None)
+    if written is None:
         holds.append("tier missing or unsure in the metrics block")
-    elif level == "red":
+    elif labelled and labelled != written:
+        notes.append(f"the label says {labelled} and the Tier line says {written}; the higher one counts")
+    if level == "red":
         holds.append("red tier")
     amber = [f for f in files if profile and matches(f, profile["amber_paths"])]
     if (level == "amber" or amber) and not plan_approved(pr, plan, owner, repo):
