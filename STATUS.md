@@ -25,6 +25,7 @@ S1 One playable board ([#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8)).
 - 2 Jan: the screen, in English and German (S1.2).
 - 2 Jan: Home Screen install and offline play (S1.3).
 - 2 Jan: test version online at `/test` (S1.4); the main address keeps the holding page.
+- 2 Jan: a picture for each of the three rules, asked for by Juan on first look.
 - S2 release: 8 Jan (day 7) at the latest.
 
 ## Blockers

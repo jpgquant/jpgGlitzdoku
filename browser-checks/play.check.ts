@@ -61,6 +61,13 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     }
   }
 
+  test(`${name}: each rule has a picture with one gem and the squares it rules out`, () =>
+    run(PHONE, async (page) => {
+      const pictures = await page.locator(".rule").evaluateAll((rules) => rules.map((rule) =>
+        [rule.querySelectorAll(".rule-gem").length, rule.querySelectorAll(".cross").length, rule.querySelector(".rule-text")!.textContent]));
+      assert.deepEqual(pictures, [[1, 4, en.ruleVaults], [1, 4, en.ruleLines], [1, 8, en.ruleTouch]]);
+    }));
+
   for (const [size, device, touch] of [["desktop", {}, false], ["iPhone", PHONE, true]] as const) {
     test(`${name}, ${size}: tap marks and unmarks, double tap places, the board is won and replayed`, () =>
       run(device, async (page) => {
