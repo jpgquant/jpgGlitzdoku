@@ -4,7 +4,7 @@ Updated 2027-01-03 by the builder. Every stage in order: [docs/Roadmap.md](docs/
 
 ## Overall status
 
-On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels and sound are made. The outside review said "not ready yet"; its fixes are being merged.
+On track: Juan accepted S1 on 2 Jan and started S2, the release. The small fixes from the test are done ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)); the 100 levels and sound are made. The outside review said "not ready yet"; its fixes are in, and a re-check is next.
 
 ## Phase
 
@@ -12,7 +12,7 @@ S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is do
 
 ## Priorities
 
-- S2.2: merge the fixes, then put the 100 levels in a sturdier order of difficulty.
+- S2.2: the ChatGPT re-check of the fixes.
 
 ## Milestones
 
@@ -36,6 +36,7 @@ S2 Release ([#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26)). S1 is do
 - 2 Jan: short sounds, with a button to turn them off (S2.6).
 - 3 Jan: a tick for each new X, by tap or drag, as Juan asked (S2.6).
 - 3 Jan: ChatGPT review done and sorted ([triage](reviews/s2-2027-01-03/triage.md)); fixes for the offline copy, a second tab, the rule texts and three smaller points (S2.2).
+- 3 Jan: the 100 levels sorted again within each size by an average over many solving orders; Juan chose to keep them (S2.2).
 - 3 Jan: Juan accepted that a Safari tab may forget the level, kept "next level" instead of replay, and accepted no keyboard or screen reader play.
 - S2 release: 8 Jan (day 7) at the latest.
 
@@ -47,11 +48,11 @@ None.
 
 - The cloud is not an iPhone: sound, Home Screen install, offline play and the block on double-tap zoom are proven only on Juan's devices. He tried the test version in S1 and named no faults.
 - An installed app shows a new version only on the second start after it is published.
-- Tests prove each level can be solved without guessing and measures harder than the one before; how hard they feel is known when Juan plays them.
+- Tests prove each level can be solved without guessing; how hard they feel is known when Juan plays them.
 - A 10 x 10 board leaves about 36 points per square on an iPhone. Juan reported no mistaps in S1, so version 1 keeps them.
 - 100 levels and sound leave less spare time before 8 Jan. Many neighbouring levels have the same score and differ only by a fine measure, so they may feel the same.
 - Coder and reviewer are both Claude and can miss the same mistake. Codex checks every pull request, and ChatGPT reviewed the game.
-- The levels do not reliably get harder: by an average over many solving orders, many are easier than the one before. Re-sorting them is next.
+- The first level of a new board size measures easier than the last of the size before (Juan accepted this, 3 Jan). The measure is a computer's, not how hard a level feels.
 
 ## Decisions needing Juan
 
@@ -59,4 +60,4 @@ None.
 
 ## Next action
 
-Merge the S2.2 fixes, re-sort the levels, then the ChatGPT re-check.
+The ChatGPT re-check of the S2.2 fixes, then S2.3.

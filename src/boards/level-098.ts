@@ -2,15 +2,15 @@ import type { BoardData } from "../rules/board.ts";
 
 export const board: BoardData = {
   vaults: [
-    "AAAAAACBBB",
-    "AAAAACCBBB",
-    "AAAEACCBBB",
-    "ADDEAACBBB",
-    "AFHEEAEBBB",
-    "HFHEEEEBBB",
-    "HFHHEEEEGJ",
-    "HHHEEEEEGJ",
-    "HHIIEEEEGJ",
-    "HHHHEEEEJJ",
+    "AAAGBBBBBB",
+    "GGGGGBFFFB",
+    "GGGGCCFFFB",
+    "GGGCCDDFBB",
+    "GGEECFFFBF",
+    "GGGEFFFFFF",
+    "GGHHFHHFFF",
+    "GGHHHHHHFF",
+    "IGHHHHHHHH",
+    "IIIJJJHHHH",
   ],
 };
