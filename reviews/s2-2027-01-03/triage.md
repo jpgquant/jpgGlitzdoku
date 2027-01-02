@@ -1,18 +1,18 @@
 # Triage: ChatGPT review of S1 and S2
 
-Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: not ready to release. Sorted by Claude on 3 January 2027 (Auckland). "Fix PR" is the pull request `S2.2: fixes from the ChatGPT review`, opened after this one merges.
+Answers: `answers-part1.md` to `-part4.md`, on commit `8d3fcac`. Verdict there: not ready to release. Sorted by Claude on 3 January 2027 (Auckland). "Fix PR" is PR #40.
 
-**Nothing marked "Fix" is merged yet.** This pull request changes only `reviews/`, so the code on `main` still has every fault, and the release stays blocked until the fixes merge. The checks named for fixes #2, #3, #9, #10 and #12 ran on a local branch (`npm test`: 196 pass, 0 fail; `npm run browser-check`: 82 pass, 0 fail). The fix pull request has to show them again.
+**Update, 3 January: every fix is merged.** [PR #40](https://github.com/jpgquant/jpgGlitzdoku/pull/40) has #1 (test), #2, #3, #9, #10, #11, #12, and the text changes for #5 and #6. [PR #41](https://github.com/jpgquant/jpgGlitzdoku/pull/41) has #7. Both are on `main` at `ade074e` and on the test address. The re-check has not run yet.
 
 ## Summary
 
 | Decision | Count | What |
 |---|---|---|
 | Fix | 7 | Offline copy, second tab, cut-off tap, rule texts, level order, two test gaps |
-| Owner decides | 3 | Safari tab can lose the level (#5, decided); the "replay" success line (#6, decided); no keyboard or screen reader play (#15, open) |
+| Owner decides | 3 | Safari tab can lose the level (#5, decided); the "replay" success line (#6, decided); no keyboard or screen reader play (#15, decided) |
 | Record | the rest | Known limits and steps for the release |
 
-Both high risks are still open until the fix pull request merges. The offline one (#1, #2) has a fix and tests ready. Lost progress has a fix ready for two tabs (#3); what Safari deletes cannot be fixed here (#5). Corrected after the reviewer's check of commit `962b13f`.
+The offline risk (#1, #2) and the second-tab risk (#3) are fixed and merged. What Safari deletes cannot be fixed here (#5); the owner accepted it.
 
 ## Findings
 
@@ -32,7 +32,7 @@ Both high risks are still open until the fix pull request merges. The offline on
 | 12 | The no-tracking test could pass with a computed address in the service worker | Medium | **Fix**: a browser check looks at every request of a whole game, the worker's too | Chromium only. It fails when the worker asks for one extra file | green |
 | 13 | The first drag after opening makes no tick | Medium | Record | Browsers start sound only once a finger has lifted | none |
 | 14 | Sound on a real iPhone is unproven | Medium | Record | Owner's check before the release: silent switch, music, lock and return | none |
-| 15 | No play by keyboard or screen reader | Medium | **Owner decides**: it would join the accepted limits in the vision | Read `view.ts` | none |
+| 15 | No play by keyboard or screen reader | Medium | **Owner decided, 3 January: accepted for version 1**, now in the vision's limits | Read `view.ts` | none |
 | 16 | Small squares at 320 points; touch drag checked only in Chromium; texts checked for presence, not meaning or large type | part 2 | Record | Owner's device check covers the iPhone | none |
 | 17 | Try the final build on the owner's devices before it goes public, not after | part 3 | Record for S2.3 | Roadmap changes with the fix PR | none |
 | 18 | Before tagging: rehearse an update and a rollback, note both publish inputs; a rollback does not reach copies already on phones | part 3 | Record for S2.3 | Read `publish-site.sh` | red (release) |
