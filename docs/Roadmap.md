@@ -14,9 +14,9 @@ Steps `S1.1`, one level only; numbers fixed once started. Status: ✅ done · �
 
 ```mermaid
 flowchart LR
-    S0("<b>Setup</b><br/>✅ done · before day 1") --> S1("<b>S1 One playable board</b><br/>🔵 now · days 1 to 4") --> S2("<b>S2 Release</b><br/>⏳ later · days 5 to 7<br/>ChatGPT review") --> S3("<b>S3 Grow or finish</b><br/>⏳ later · 14 days after release")
-    class S0,S1 core
-    class S2,S3 planned
+    S0("<b>Setup</b><br/>✅ done · before day 1") --> S1("<b>S1 One playable board</b><br/>✅ done · day 1") --> S2("<b>S2 Release</b><br/>🔵 now · by day 7<br/>ChatGPT review") --> S3("<b>S3 Grow or finish</b><br/>⏳ later · 14 days after release")
+    class S0,S1,S2 core
+    class S3 planned
     classDef core fill:#E8EDFC,stroke:#2F5BD8,stroke-width:2px,color:#1F2328
     classDef planned fill:#FBF3EC,stroke:#D9822B,stroke-width:2px,stroke-dasharray:6 4,color:#1F2328
 ```
@@ -25,8 +25,8 @@ flowchart LR
 
 | Stage | Name | Status | Days | Tier | Issue |
 |---|---|---|---|---|---|
-| S1 | One playable board | 🔵 now | 1 to 4 | green; start and going online red | [#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8), opened 2 Jan 2027 |
-| S2 | Release | ⏳ later | 5 to 7 | red (release) | none yet |
+| S1 | One playable board | ✅ done | 1 to 4 | green; start and going online red | [#8](https://github.com/jpgquant/jpgGlitzdoku/issues/8), opened 2 Jan 2027 |
+| S2 | Release | 🔵 now | 5 to 7 | red (release) | [#26](https://github.com/jpgquant/jpgGlitzdoku/issues/26), opened 2 Jan 2027 |
 | S3 | Grow or finish | ⏳ later | 14 days after release | Juan's decision | none yet |
 
 **Clock:** the 7 days start when the S1 issue opens, after setup is finished and only when Juan says go. Days away count.
@@ -35,7 +35,7 @@ flowchart LR
 
 ## Stage by stage
 
-### S1 One playable board 🔵
+### S1 One playable board ✅
 
 Done when: Juan has tried a test version on his iPhone and Mac and accepts it on a card.
 
@@ -47,17 +47,17 @@ Done when: Juan has tried a test version on his iPhone and Mac and accepts it on
 | S1.4 | Put a test version online at `/test` | ✅ verified ([#16](https://github.com/jpgquant/jpgGlitzdoku/pull/16)) | Claude, covered by Juan's go |
 | S1.6 | Ten levels, easy to hard, and the level reached is remembered ([#19](https://github.com/jpgquant/jpgGlitzdoku/issues/19)). Runs before S1.5 | ✅ verified ([#20](https://github.com/jpgquant/jpgGlitzdoku/pull/20)) | Claude |
 | S1.7 | Harder start and no level arrows, after Juan's first try ([#21](https://github.com/jpgquant/jpgGlitzdoku/issues/21)). Runs before S1.5 ends | ✅ verified (Juan's try) | Claude |
-| S1.8 | A right gem crosses off its row, column and touching squares, as Juan asked ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)). Runs before S1.5 ends | ✅ unverified until Juan's try | Claude |
-| S1.5 | Try it on both devices and accept S1 | ⏭️ | Juan, about 10 minutes |
+| S1.8 | A right gem crosses off its row, column and touching squares, as Juan asked ([#23](https://github.com/jpgquant/jpgGlitzdoku/issues/23)). Runs before S1.5 ends | ✅ verified (Juan's try) | Claude |
+| S1.5 | Try it on both devices and accept S1 | ✅ verified (Juan's card, 2 Jan) | Juan, about 10 minutes |
 
-### S2 Release ⏳
+### S2 Release 🔵
 
 Done when: every success line in the [vision](ProjectVision.md) is true and Juan has closed the acceptance issue.
 
 | Step | What | Status | Who |
 |---|---|---|---|
-| S2.1 | Fixes from Juan's test, and automatic checks in Safari's and Chrome's engines | ⏳ | Claude |
-| S2.2 | Independent ChatGPT review, and fixes for what it finds (`skills/stage-review.md`) | ⏳ | Juan pastes one prompt, Claude fixes |
+| S2.1 | Fixes from Juan's test, and automatic checks in Safari's and Chrome's engines ([#27](https://github.com/jpgquant/jpgGlitzdoku/issues/27)) | ✅ verified (tests in its PR) | Claude |
+| S2.2 | Independent ChatGPT review, and fixes for what it finds (`skills/stage-review.md`) | ⏭️ | Juan pastes one prompt, Claude fixes |
 | S2.3 | GitHub release and version 1 online | ⏳ | Claude, red: Juan approves |
 | S2.4 | Solve levels 1 to 5 on the iPhone and one level on the Mac, and close the acceptance issue | ⏳ | Juan, about 20 minutes |
 

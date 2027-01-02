@@ -5,6 +5,7 @@ export const en = {
   howTo: "Tap to mark. Drag to mark several. Double-tap to place a gem.",
   hearts: "Hearts left: {count}",
   vaults: "Vaults with a gem: {count} of {total}",
+  vaultCount: "{count} of {total} vaults",
   board: "Board",
   square: "Row {row}, column {column}, vault {vault}: {state}",
   empty: "empty",

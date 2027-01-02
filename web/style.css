@@ -19,7 +19,7 @@ body {
   text-align: center;
 }
 main {
-  width: min(100%, 30rem, max(20rem, 100dvh - 17rem));
+  width: min(100%, 30rem, max(20rem, 100dvh - 18rem));
   padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
 }
 h1 { margin: 0 0 0.25rem; font-size: 1.4rem; letter-spacing: 0.05em; }
@@ -120,7 +120,7 @@ button {
 .result h2 { margin: 0.25rem 0; }
 .result p { margin: 0 0 0.75rem; }
 
-.vaults { display: flex; justify-content: center; gap: 0.25rem; margin: 0.5rem 0; }
+.vaults { display: flex; justify-content: center; gap: 0.25rem; margin: 0.25rem 0 0; }
 .vault-map {
   flex: 1;
   min-width: 0;
@@ -133,6 +133,7 @@ button {
   fill: #8a7fa8;
 }
 .vault-map.filled { fill: #ffffff; background: var(--vault); border: 2px solid var(--line); padding: 1px; }
+.vault-count { margin: 0 0 0.25rem; font-size: 0.75rem; line-height: 1.2; color: #bcb4d0; }
 .rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; line-height: 1.25; }
 .rule { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; hyphens: auto; }
 .rule-picture { width: 2.25rem; height: 2.25rem; }

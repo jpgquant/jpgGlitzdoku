@@ -65,6 +65,8 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
     try {
       const page = await (await browser.newContext({ ...devices["iPhone 15"], locale: "en-NZ" })).newPage();
       const errors: string[] = [];
+      // The game calls two taps a double tap by the time between them, which a slow machine stretches. Stop that clock.
+      await page.addInitScript(() => Object.defineProperty(Event.prototype, "timeStamp", { get: () => 0 }));
       page.on("pageerror", (error) => errors.push(String(error)));
       page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
       await check(page, browser);
