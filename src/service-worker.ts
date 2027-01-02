@@ -12,6 +12,7 @@ const worker = globalThis as unknown as {
   skipWaiting(): Promise<void>;
   addEventListener(type: "install" | "activate", listener: (event: Lifecycle) => void): void;
   addEventListener(type: "fetch", listener: (event: Fetching) => void): void;
+  addEventListener(type: "message", listener: () => void): void;
 };
 
 const scope = new URL(worker.registration.scope);
@@ -36,9 +37,11 @@ worker.addEventListener("install", (event) => {
       return [url, response] as const;
     }));
     await Promise.all(files.map(([url, response]) => cache.put(url, response)));
-    await worker.skipWaiting();
   })());
 });
+
+// A new version takes over only when a loaded page says so, so a page still loading never gets files of two versions.
+worker.addEventListener("message", () => void worker.skipWaiting());
 
 worker.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
@@ -55,6 +58,10 @@ worker.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || !urls.includes(url.href)) return;
   event.respondWith((async () => {
     const kept = await (await caches.open(CACHE)).match(url.href);
-    return kept ?? fetch(event.request);
+    if (!kept) return fetch(event.request);
+    // "no-store": Safari's engine would otherwise hand a file of this version to the next one without asking.
+    const headers = new Headers(kept.headers);
+    headers.set("cache-control", "no-store");
+    return new Response(kept.body, { status: kept.status, headers });
   })());
 });

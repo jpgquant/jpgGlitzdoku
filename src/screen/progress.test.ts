@@ -24,6 +24,16 @@ test("a tab that is behind does not lower the level another tab reached", () => 
   assert.equal(loadLevel(store, "k", 10), 8);
 });
 
+test("a tab that is not further writes nothing, so it cannot undo a save made at the same moment", () => {
+  const written: string[] = [];
+  const store = () => ({ getItem: () => "7", setItem: (_: string, value: string) => void written.push(value) });
+  saveReached(store, "k", 3, 10);
+  saveReached(store, "k", 7, 10);
+  assert.deepEqual(written, []);
+  saveReached(store, "k", 8, 10);
+  assert.deepEqual(written, ["8"]);
+});
+
 test("nothing stored, or something that is not a level, starts at level 1", () => {
   assert.equal(loadLevel(memory(), "k", 10), 1);
   for (const bad of ["", "abc", "0", "-3", "2.5", "11", "99"]) assert.equal(loadLevel(memory({ k: bad }), "k", 10), 1, bad);

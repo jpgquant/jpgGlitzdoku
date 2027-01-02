@@ -26,7 +26,22 @@ export function offerInstall(path: string): void {
   add("meta", { name: "apple-mobile-web-app-title", content: files.name });
 }
 
-// A browser can refuse a service worker, in private browsing for example; the game runs without it.
+// Tells a new version to take over, once it has stored its files.
+function letTakeOver(worker: ServiceWorker | null): void {
+  if (!worker) return;
+  const ask = () => {
+    if (worker.state === "installed") worker.postMessage("take over");
+  };
+  worker.addEventListener("statechange", ask);
+  ask();
+}
+
+// Call once the game's files are loaded. A browser can refuse a service worker, in private browsing for example.
 export function keepOffline(): void {
-  navigator.serviceWorker?.register("service-worker.js", { type: "module" }).catch(() => {});
+  navigator.serviceWorker?.register("service-worker.js", { type: "module" }).then((found) => {
+    // The new version may be stored already, on its way, or not yet noticed.
+    letTakeOver(found.waiting);
+    letTakeOver(found.installing);
+    found.addEventListener("updatefound", () => letTakeOver(found.installing));
+  }).catch(() => {});
 }

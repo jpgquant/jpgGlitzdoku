@@ -173,6 +173,39 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       }
     })));
 
+  test(`${name}: a page that is still loading when an update lands gets the files of one version only`, () =>
+    withPage((page) => inFolder(async (folder) => {
+      const edit = (file: string, from: string, to: string) => {
+        const path = join(folder, file);
+        const text = readFileSync(path, "utf8");
+        assert.ok(text.includes(from), `${file} no longer has ${from}`);
+        writeFileSync(path, text.replace(from, to));
+      };
+      // This version hands out its list of levels 5 seconds late, which stands for a slow start.
+      edit("service-worker.js", "if (!kept)",
+        `if (url.pathname.endsWith("boards/levels.js")) await new Promise((done) => setTimeout(done, 5000));\n    if (!kept)`);
+      stamp(folder);
+      const site = await serve("/test/", folder);
+      try {
+        await visit(page, site.url);
+        const before = await cacheNames(page);
+        // The next version renames something one file takes from another, so a mix of the two cannot run.
+        edit("boards/level-001.js", "export const board =", "export const renamed =");
+        edit("boards/levels.js", "board as level001", "renamed as level001");
+        change(folder, "Changed");
+        await page.reload({ waitUntil: "load" });
+        assert.equal(await page.locator("[data-square]").count(), 25, "the board did not come up");
+        await replaced(page, before[0]!);
+        for (const start of ["second", "third"]) {
+          await page.reload({ waitUntil: "load" });
+          assert.equal(await heading(page), "Changed");
+          assert.equal(await page.locator("[data-square]").count(), 25, `the board did not come up on the ${start} start`);
+        }
+      } finally {
+        site.close();
+      }
+    })));
+
   test(`${name}: the test version and the released game keep their own files, language and name`, () =>
     withPage((page) => inFolder(async (folder) => {
       cpSync(DIST, join(folder, "test"), { recursive: true });
