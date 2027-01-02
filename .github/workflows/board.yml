@@ -148,3 +148,12 @@ jobs:
               -f query="$M_SET" > /dev/null
             echo "Moved $content to $STAGE"
           done
+      # The website's board page must never stop a card from moving, so a failure here only leaves it as it was (D-070).
+      - name: Update the public board page
+        if: github.event.repository.private && (steps.stage.outputs.stage != '' || github.event.label.name == 'private')
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$OWNER/JPGAIFactory/contents/tools/board_page.py" > board_page.py
+          python3 -I board_page.py
